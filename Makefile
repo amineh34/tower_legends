@@ -10,28 +10,23 @@ SOURCES = $(wildcard $(SRC_DIR)/*.c)
 OBJECTS = $(SOURCES:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 TARGET = tower_defense
 
-# Détection du système d'exploitation
 UNAME_S := $(shell uname -s)
 
-# Configuration pour macOS
 ifeq ($(UNAME_S),Darwin)
-    # Vérifier si Homebrew est installé
     BREW := $(shell command -v brew 2> /dev/null)
     ifdef BREW
         RAYLIB_PATH := $(shell brew --prefix raylib 2>/dev/null)
         ifneq ($(RAYLIB_PATH),)
             CFLAGS += -I$(RAYLIB_PATH)/include
-            LDFLAGS += -L$(RAYLIB_PATH)/lib
+            LDFLAGS := -L$(RAYLIB_PATH)/lib $(LDFLAGS)
         endif
     endif
 endif
 
-# Configuration pour Linux
 ifeq ($(UNAME_S),Linux)
     LDFLAGS += -lGL -lm -lpthread -ldl -lrt -lX11
 endif
 
-# Configuration pour Windows (MinGW)
 ifeq ($(OS),Windows_NT)
     TARGET = tower_defense.exe
     LDFLAGS += -lopengl32 -lgdi32 -lwinmm
@@ -45,7 +40,8 @@ $(BUILD_DIR):
 $(TARGET): $(OBJECTS)
 	$(CC) $(OBJECTS) -o $(TARGET) $(LDFLAGS)
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+# Ajouter les dépendances des headers
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c $(wildcard $(INCLUDE_DIR)/*.h)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
