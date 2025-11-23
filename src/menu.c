@@ -106,7 +106,7 @@ void DrawMenu() {
             DrawText("Amine HALHALI", 480, 225, 25, DARKGRAY);
             DrawText("Anas IMARRIGHEN", 480, 275, 25, DARKGRAY);
             DrawText("Ismail TAAISSAT", 480, 325, 25, DARKGRAY);
-            DrawText("Mohamed-Ibrahim BENHAMIDA", 480, 375, 25, DARKGRAY);
+            DrawText("Mohammed-Ibrahim BENAHMIDA", 480, 375, 25, DARKGRAY);
             DrawText("Sohaib AIT-LAMINE", 480, 425, 25, DARKGRAY);
 
 
