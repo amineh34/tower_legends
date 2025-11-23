@@ -12,6 +12,7 @@ typedef enum {
 void InitMenu();
 void UpdateMenu();
 void DrawMenu();
+void CleanupMenu();     // Nouvelle fonction pour libérer les ressources
 MenuState GetCurrentMenuState();
 
 #endif
