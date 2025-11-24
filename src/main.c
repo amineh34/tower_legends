@@ -14,6 +14,15 @@ int main() {
     InitAudioDevice();
     SetTargetFPS(60);
 
+    // Charge l'image du curseur de la souris
+    Image cursorImg = LoadImage("assets/textures/cursor.png");
+    Texture2D cursorTex = LoadTextureFromImage(cursorImg);
+    UnloadImage(cursorImg);
+
+    // On cache le curseur natif
+    HideCursor();
+   
+
     
     
     // Initialiser le menu
@@ -26,6 +35,10 @@ int main() {
         // Draw
         BeginDrawing();
         DrawMenu();
+
+        // On dessine le curseur pour chaque frame de la position de la souris
+        Vector2 mousePos = GetMousePosition();
+        DrawTexture(cursorTex, mousePos.x, mousePos.y, WHITE);
         EndDrawing();
     }
     
