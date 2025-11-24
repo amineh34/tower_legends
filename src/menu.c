@@ -4,7 +4,6 @@
 #include <stddef.h> //pour le NULL
 
 static MenuState currentState = MENU_MAIN;
-static bool startGame = false;
 static Music menuMusic; // Musique du menu
 static bool musicLoaded = false;
 
@@ -12,11 +11,33 @@ static bool musicLoaded = false;
 static float sliderMusicVol = 0.8f;
 static float sliderSoundVol = 0.6f;
 
+// Textures
+static Texture2D background;
+static Texture2D buttonNormal;
+static Texture2D buttonHover;
+static Texture2D logo; // on n'a pas encore le logo
+static bool texturesLoaded = false;
+
+// Position de la souris pour détecter le hover
+static Vector2 mousePos;
+
 void InitMenu() {
     currentState = MENU_MAIN;
-    startGame = false;
     sliderMusicVol = 0.8f;
     sliderSoundVol = 0.8f;
+
+    //Charger les textures
+    background = LoadTexture("assets/textures/background.jpg");
+    buttonNormal = LoadTexture("assets/textures/button_normal.png");
+    buttonHover = LoadTexture("assets/textures/button_hover.png");
+
+    if (background.id > 0 && buttonNormal.id > 0) {
+        texturesLoaded = true;
+        TraceLog(LOG_INFO, "Textures du menu chargée !");
+    } else {
+        TraceLog(LOG_INFO, "Certaines textures n'ont pas pu être chargées");
+
+    }
 
     // charger et jouer la musique du menu
     menuMusic = LoadMusicStream("assets/sounds/OpeningTitles.mp3");
@@ -38,33 +59,99 @@ void UpdateMenu() {
         //On lance la musique
         UpdateMusicStream(menuMusic);
     }
+    mousePos = GetMousePosition();
+}
+
+//Fonction pour dessiner un bouton pixel art personnalisé
+bool DrawPixelButton (Rectangle bounds, const char* text, int fontSize) {
+    bool isHovered = CheckCollisionPointRec(mousePos, bounds);
+    bool isClicked = false;
+
+    // Dessiner la texture du bouton
+    if (texturesLoaded) {
+        Texture2D currentTexture = isHovered ? buttonHover : buttonNormal;
+        DrawTexturePro(
+            currentTexture,
+            (Rectangle){0, 0, (float)currentTexture.width, (float)currentTexture.height},
+            bounds,
+            (Vector2){0, 0},
+            0.0f,
+            WHITE
+        );
+    } else {
+        //retomber si pas de texture
+        Color buttonColor = isHovered ? BROWN : DARKBROWN;
+        DrawRectangleRec(bounds, buttonColor);
+        DrawRectangleLinesEx(bounds, 3, BEIGE);
+    }
+
+    // Dessiner le texte centré
+    int textWidth = MeasureText(text, fontSize);
+    Vector2 textPos = {
+        bounds.x + (bounds.width - textWidth) / 2,
+        bounds.y + (bounds.height - fontSize) / 2,
+    };
+
+    //Ombre du texte pour effet pixel art 
+    DrawText(text, textPos.x + 2, textPos.y + 2, fontSize, BLACK);
+    DrawText(text, textPos.x, textPos.y, fontSize, BEIGE);
+
+    // vérifier le clic
+    if (isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        isClicked = true;
+    }
+
+    return isClicked;
 }
 
 void DrawMenu() {
-    ClearBackground(RAYWHITE);
+
+    // Dessiner le fond
+    if (texturesLoaded && background.id > 0) {
+        // Etirer le fond pour remplir l'écran
+        DrawTexturePro(
+            background,
+            (Rectangle){0, 0, (float)background.width, (float)background.height},
+            (Rectangle){0, 0, 1280, 800},
+            (Vector2){0, 0},
+            0.0f,
+            WHITE
+        );
+    } else {
+        // Fond par default tout bleu
+        ClearBackground((Color){130, 200, 255, 255}); //fond bleu ciel
+    }
     
     switch(currentState) {
         case MENU_MAIN:
         {
-            // Titre
-            DrawText("TOWER DEFENSE", 380, 100, 60, DARKGRAY);
-            DrawText("Affrontez-vous en 2 joueurs !", 450, 180, 25, GRAY);
+            // Logo ou titre 
+            if (texturesLoaded && logo.id > 0) {
+                DrawTexture(logo, 340, 80, WHITE);
+            } else {
+                // Titre avec effet pixel art
+                DrawText("Tower DEFENSE", 390, 92, 60, BLACK); // Ombre
+                DrawText("Tower DEFENSE", 392, 90, 60, (Color){139, 69, 19, 255}); // Marron
+                DrawText("PVP", 600, 162, 40, BLACK); // Ombre
+                DrawText("PVP", 602, 160, 40, ORANGE);
+            }
+            
             
             // Boutons
-            if (GuiButton((Rectangle){ 440, 280, 400, 70 }, "JOUER")) {
+            if (DrawPixelButton((Rectangle){ 440, 280, 400, 70 }, "JOUER", 40)) {
                 // TODO: Lancer le jeu
                 TraceLog(LOG_INFO, "Bouton JOUER cliqué");
             }
             
-            if (GuiButton((Rectangle){ 440, 370, 400, 70 }, "OPTIONS")) {
+            if (DrawPixelButton((Rectangle){ 440, 370, 400, 70 }, "OPTIONS", 40)) {
                 currentState = MENU_OPTIONS;
             }
             
-            if (GuiButton((Rectangle){ 440, 460, 400, 70 }, "CREDITS")) {
+            if (DrawPixelButton((Rectangle){ 440, 460, 400, 70 }, "CREDITS", 40)) {
                 currentState = MENU_CREDITS;
             }
             
-            if (GuiButton((Rectangle){ 440, 550, 400, 70 }, "QUITTER")) {
+            if (DrawPixelButton((Rectangle){ 440, 640, 400, 70 }, "QUITTER", 40)) {
                 CloseWindow();
             }
             
@@ -72,13 +159,19 @@ void DrawMenu() {
         
         case MENU_OPTIONS:
         {
-            DrawText("OPTIONS", 520, 100, 50, DARKGRAY);
+
+            // Fond semi-transparent
+            DrawRectangle(0, 0, 1280, 800, Fade(BLACK, 0.5f));
+            DrawRectangle(340, 80, 600, 640, (Color){101, 67, 33, 255}); // Panel marron
+            DrawRectangleLinesEx((Rectangle){340, 80, 600, 640}, 5, BEIGE);
+
+            DrawText("OPTIONS", 520, 120, 50, BEIGE);
             
             // Gestion du volume de la musique 
-            DrawText("Volume musique:", 440, 230, 25, DARKGRAY);
-            DrawText(TextFormat("%.0f%%", sliderMusicVol * 100), 780, 270, 20, DARKGRAY);
+            DrawText("Volume musique:", 380, 230, 30, BEIGE);
+            DrawText(TextFormat("%.0f%%", sliderMusicVol * 100), 820, 275, 25, BEIGE);
 
-            if(GuiSliderBar((Rectangle){440,270,300,30}, NULL, NULL, &sliderMusicVol, 0.0f, 1.0f))
+            if(GuiSliderBar((Rectangle){380,275,400,30}, NULL, NULL, &sliderMusicVol, 0.0f, 1.0f))
             {
                 if(musicLoaded){
                     SetMusicVolume(menuMusic, sliderMusicVol);
@@ -86,13 +179,13 @@ void DrawMenu() {
             }
             
             // Gestion du volume des effets (sfx)
-            DrawText("Volume effets:", 440, 340, 25, DARKGRAY);
-            DrawText(TextFormat("%.0f%%", sliderSoundVol * 100), 780, 380, 20, DARKGRAY);
+            DrawText("Volume effets:", 380, 350, 30, BEIGE);
+            DrawText(TextFormat("%.0f%%", sliderSoundVol * 100), 820, 395, 25, BEIGE);
 
-            GuiSliderBar((Rectangle){440,380,300,30}, NULL, NULL, &sliderSoundVol, 0, 1.0f);
+            GuiSliderBar((Rectangle){380,395,400,30}, NULL, NULL, &sliderSoundVol, 0, 1.0f);
             // Note: Pour l'instant pas d'effet sonores, ce sera pour plus tard 
             
-            if (GuiButton((Rectangle){ 440, 500, 400, 60 }, "RETOUR")) {
+            if (DrawPixelButton((Rectangle){ 440, 600, 400, 60 }, "RETOUR", 35)) {
                 currentState = MENU_MAIN;
             }
             
@@ -100,17 +193,22 @@ void DrawMenu() {
         
         case MENU_CREDITS:
         {
-            DrawText("CREDITS", 480, 100, 50, DARKGRAY);
+
+            DrawRectangle(0, 0, 1280, 800, Fade(BLACK, 0.5f));
+            DrawRectangle(340, 80, 600, 640, (Color){101, 67, 33, 255});
+            DrawRectangleLinesEx((Rectangle){340, 80, 600, 640}, 5, BEIGE);
+
+            DrawText("CREDITS", 520, 120, 50, BEIGE);
             
-            DrawText("Développé avec Raylib", 480, 175, 25, DARKGRAY);
-            DrawText("Amine HALHALI", 480, 225, 25, DARKGRAY);
-            DrawText("Anas IMARRIGHEN", 480, 275, 25, DARKGRAY);
-            DrawText("Ismail TAAISSAT", 480, 325, 25, DARKGRAY);
-            DrawText("Mohamed-Ibrahim BENHAMIDA", 480, 375, 25, DARKGRAY);
-            DrawText("Sohaib AIT-LAMINE", 480, 425, 25, DARKGRAY);
+            DrawText("Développé avec Raylib", 420, 175, 25, BEIGE);
+            DrawText("Amine HALHALI", 420, 300, 25, BEIGE);
+            DrawText("Anas IMARRIGHEN", 420, 350, 25, BEIGE);
+            DrawText("Ismail TAAISSAT", 420, 400, 25, BEIGE);
+            DrawText("Mohammed-Ibrahim BENHAMIDA", 420, 450, 25, BEIGE);
+            DrawText("Sohaib AIT-LAMINE", 420, 500, 25, BEIGE);
 
 
-            if (GuiButton((Rectangle){ 440, 500, 400, 60 }, "RETOUR")) {
+            if (DrawPixelButton((Rectangle){ 440, 600, 400, 60 }, "RETOUR", 35)) {
                 currentState = MENU_MAIN;
             }
             
