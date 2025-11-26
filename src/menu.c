@@ -21,7 +21,7 @@ static bool texturesLoaded = false;
 // Position de la souris pour détecter le hover
 static Vector2 mousePos;
 
-void InitMenu() {
+void InitMenu() { // initialise tous les elements du menu
     currentState = MENU_MAIN;
     sliderMusicVol = 0.8f;
     sliderSoundVol = 0.8f;
@@ -31,7 +31,7 @@ void InitMenu() {
     buttonNormal = LoadTexture("assets/textures/button_normal.png");
     buttonHover = LoadTexture("assets/textures/button_hover.png");
 
-    if (background.id > 0 && buttonNormal.id > 0) {
+    if (background.id > 0 && buttonNormal.id > 0) { // id représente l’identifiant OpenGL de la texture si > 0 alors texture chargée
         texturesLoaded = true;
         TraceLog(LOG_INFO, "Textures du menu chargée !");
     } else {
@@ -64,18 +64,18 @@ void UpdateMenu() {
 
 //Fonction pour dessiner un bouton pixel art personnalisé
 bool DrawPixelButton (Rectangle bounds, const char* text, int fontSize) {
-    bool isHovered = CheckCollisionPointRec(mousePos, bounds);
+    bool isHovered = CheckCollisionPointRec(mousePos, bounds); // verifie si la souris au dessus du rectangle du bouton
     bool isClicked = false;
 
     // Dessiner la texture du bouton
     if (texturesLoaded) {
-        Texture2D currentTexture = isHovered ? buttonHover : buttonNormal;
-        DrawTexturePro(
+        Texture2D currentTexture = isHovered ? buttonHover : buttonNormal; // change la texture si on passe sur le rectangle
+        DrawTexturePro( // version avancée 
             currentTexture,
             (Rectangle){0, 0, (float)currentTexture.width, (float)currentTexture.height},
-            bounds,
+            bounds, // represente la zone rectangulaire du bouton 
             (Vector2){0, 0},
-            0.0f,
+            0.0f, // pas de rotation
             WHITE
         );
     } else {
