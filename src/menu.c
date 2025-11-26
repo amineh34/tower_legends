@@ -203,7 +203,7 @@ void DrawMenu() {
             DrawText("Développé avec Raylib", 420, 175, 25, BEIGE);
             DrawText("Amine HALHALI", 420, 300, 25, BEIGE);
             DrawText("Anas IMARRIGHEN", 420, 350, 25, BEIGE);
-            DrawText("Ismail TAAISSAT", 420, 400, 25, ROUGE);
+            DrawText("Ismail TAAISSAT", 420, 400, 25, BEIGE);
             DrawText("Mohammed-Ibrahim BENHAMIDA", 420, 450, 25, BEIGE);
             DrawText("Sohaib AIT-LAMINE", 420, 500, 25, BEIGE);
 
