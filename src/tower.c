@@ -157,5 +157,5 @@ void ResetTowerCooldown(Tower* tower) {
         puis on ire et on a besoin de réinitialiser le cooldown en re mettant
         le lastShot à 0 puis on recompte avec deltatime ainsi de suite*/
 
-        
+
 
