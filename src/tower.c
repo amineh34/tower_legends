@@ -15,7 +15,7 @@ static const TowerStats towerStatsBase[TOWER_TYPE_COUNT] = {
     },
     {
         .type = TOWER_ARCHER,
-        .name = "Tour Archer"
+        .name = "Tour Archer",
         .cost = 100,
         .damage = 8.0f,
         .range = 150.0f,
