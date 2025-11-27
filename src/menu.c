@@ -15,7 +15,7 @@ static float sliderSoundVol = 0.6f;
 static Texture2D background;
 static Texture2D buttonNormal;
 static Texture2D buttonHover;
-static Texture2D logo; // on n'a pas encore le logo
+static Texture2D logo;
 static bool texturesLoaded = false;
 
 // Position de la souris pour détecter le hover
@@ -30,6 +30,7 @@ void InitMenu() { // initialise tous les elements du menu
     background = LoadTexture("assets/textures/background.jpg");
     buttonNormal = LoadTexture("assets/textures/button_normal.png");
     buttonHover = LoadTexture("assets/textures/button_hover.png");
+    logo = LoadTexture("assets/textures/Logo.PNG");
 
     if (background.id > 0 && buttonNormal.id > 0) { // id représente l’identifiant OpenGL de la texture si > 0 alors texture chargée
         texturesLoaded = true;
@@ -127,7 +128,14 @@ void DrawMenu() {
         {
             // Logo ou titre 
             if (texturesLoaded && logo.id > 0) {
-                DrawTexture(logo, 340, 80, WHITE);
+                DrawTexturePro(
+                    logo,
+                    (Rectangle){0, 0, (float)logo.width, (float)logo.height}, // source
+                    (Rectangle){345, -50, 600, 390}, // redimensionner 
+                    (Vector2){0, 0},
+                    0.0f,
+                    WHITE
+                );
             } else {
                 // Titre avec effet pixel art
                 DrawText("Tower DEFENSE", 390, 92, 60, BLACK); // Ombre
