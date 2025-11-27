@@ -1,4 +1,4 @@
-#ifndef MENU_H
+#ifndef MENU_H // verification de la macro si il existe deja
 #define MENU_H
 
 #include "raylib.h"
