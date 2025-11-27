@@ -15,7 +15,7 @@ static const TowerStats towerStatsBase[TOWER_TYPE_COUNT] = {
     },
     {
         .type = TOWER_ARCHER,
-        .name = "Tour Archer"
+        .name = "Tour Archer",
         .cost = 100,
         .damage = 8.0f,
         .range = 150.0f,
@@ -157,5 +157,5 @@ void ResetTowerCooldown(Tower* tower) {
         puis on ire et on a besoin de réinitialiser le cooldown en re mettant
         le lastShot à 0 puis on recompte avec deltatime ainsi de suite*/
 
-        
+
 
