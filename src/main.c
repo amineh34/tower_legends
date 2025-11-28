@@ -1,4 +1,6 @@
 #include "raylib.h"
+#include "game.h"
+#include "start.h"
 
 #define RAYGUI_IMPLEMENTATION
 #include "../raygui.h"
@@ -14,7 +16,12 @@ typedef enum {
 } GameState;
 
 GameState gameState = STATE_MENU;
-void StartGame(void);
+void StartGame(void) {
+    extern GameState gameState;
+    gameState = STATE_GAME;
+    InitGame();   // Appelle game.c
+}
+
 
 int main() {
 
@@ -45,9 +52,10 @@ int main() {
         DrawMenu();
     }
     else if (gameState == STATE_GAME) {
-        ClearBackground(BLACK);
-        DrawText("LE JEU COMMENCE !", 400, 350, 40, GREEN);
+        UpdateGame();
+        DrawGame();
     }
+
 
     // → CETTE PARTIE, TU LA GARDES
     Vector2 mousePos = GetMousePosition();
@@ -63,8 +71,4 @@ int main() {
     return 0;
 }
 
-void StartGame() {
-    extern GameState gameState;
-    gameState = STATE_GAME;
-    TraceLog(LOG_INFO, "Passage au jeu !");
-}
+
