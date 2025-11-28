@@ -71,7 +71,7 @@ bool DrawPixelButton (Rectangle bounds, const char* text, int fontSize) {
     // Dessiner la texture du bouton
     if (texturesLoaded) {
         Texture2D currentTexture = isHovered ? buttonHover : buttonNormal; // change la texture si on passe sur le rectangle
-        DrawTexturePro( // version avancée 
+        DrawTexturePro( // version avancée qui permet de redimensionner la texture
             currentTexture,
             (Rectangle){0, 0, (float)currentTexture.width, (float)currentTexture.height},
             bounds, // represente la zone rectangulaire du bouton 
