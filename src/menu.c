@@ -139,9 +139,10 @@ void DrawMenu() {
             
             // Boutons
             if (DrawPixelButton((Rectangle){ 440, 280, 400, 70 }, "JOUER", 40)) {
-                // TODO: Lancer le jeu
-                TraceLog(LOG_INFO, "Bouton JOUER cliqué");
+                extern void StartGame();   // déclaration de fonction (voir étape 3)
+                StartGame();
             }
+
             
             if (DrawPixelButton((Rectangle){ 440, 370, 400, 70 }, "OPTIONS", 40)) {
                 currentState = MENU_OPTIONS;
