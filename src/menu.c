@@ -1,6 +1,8 @@
 #include "raylib.h"
 #include "../raygui.h"
 #include "menu.h"
+#include "game.h"
+#include "start.h"
 #include <stddef.h> //pour le NULL
 
 static MenuState currentState = MENU_MAIN;
@@ -147,7 +149,6 @@ void DrawMenu() {
             
             // Boutons
             if (DrawPixelButton((Rectangle){ 440, 280, 400, 70 }, "JOUER", 40)) {
-                extern void StartGame();   // déclaration de fonction (voir étape 3)
                 StartGame();
             }
 
