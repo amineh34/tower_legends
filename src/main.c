@@ -1,4 +1,6 @@
 #include "raylib.h"
+#include "game.h"
+#include "start.h"
 
 #define RAYGUI_IMPLEMENTATION
 #include "../raygui.h"
@@ -8,8 +10,21 @@
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 800
 
+typedef enum {
+    STATE_MENU,
+    STATE_GAME
+} GameState;
+
+GameState gameState = STATE_MENU;
+void StartGame(void) {
+    extern GameState gameState;
+    gameState = STATE_GAME;
+    InitGame();   // Appelle game.c
+}
+
 
 int main() {
+
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Tower Defense PVP");
     InitAudioDevice();
     SetTargetFPS(60);
@@ -29,21 +44,31 @@ int main() {
     InitMenu();
     
     while (!WindowShouldClose()) {
-        // Update
-        UpdateMenu();
-        
-        // Draw
-        BeginDrawing();
-        DrawMenu();
 
-        // On dessine le curseur pour chaque frame de la position de la souris
-        Vector2 mousePos = GetMousePosition();
-        DrawTexture(cursorTex, mousePos.x, mousePos.y, WHITE);
-        EndDrawing();
+    BeginDrawing();
+
+    if (gameState == STATE_MENU) {
+        UpdateMenu();
+        DrawMenu();
     }
+    else if (gameState == STATE_GAME) {
+        UpdateGame();
+        DrawGame();
+    }
+
+
+    // → CETTE PARTIE, TU LA GARDES
+    Vector2 mousePos = GetMousePosition();
+    DrawTexture(cursorTex, mousePos.x, mousePos.y, WHITE);
+
+    EndDrawing();
+}
+
     
     CleanupMenu();
     CloseAudioDevice();
     CloseWindow();
     return 0;
 }
+
+
