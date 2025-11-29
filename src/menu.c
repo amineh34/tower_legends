@@ -10,7 +10,7 @@ static Music menuMusic; // Musique du menu
 static bool musicLoaded = false;
 
 // Variable pour les sliders du son et de la musique
-static float sliderMusicVol = 0.2f;
+static float sliderMusicVol = 0.8f;
 static float sliderSoundVol = 0.6f;
 
 // Textures
@@ -19,39 +19,20 @@ static Texture2D buttonNormal;
 static Texture2D buttonHover;
 static Texture2D logo;
 static bool texturesLoaded = false;
-static Texture2D runSprite;
-static Texture2D jumpSprite;
-
-// variable liée au personnage animé
-static int frameRunning = 0;
-static int frameJumping = 0;
-static int direction = 1; // 1 = droite, -1 = gauche
-static float speed = 4.0f;
-static float scale = 4.0f; // facteur d'agrandissement
-
-static Rectangle frameRecRun;
-static Rectangle frameRecJump;
-
-static float playerX = 0;
-static float playerY = 450;
-static bool isJumping = false;
-static float jumpVelocity = 0;
 
 // Position de la souris pour détecter le hover
 static Vector2 mousePos;
 
 void InitMenu() { // initialise tous les elements du menu
     currentState = MENU_MAIN;
-    sliderMusicVol = 0.2f;
-    sliderSoundVol = 0.6f;
+    sliderMusicVol = 0.8f;
+    sliderSoundVol = 0.8f;
 
     //Charger les textures
     background = LoadTexture("assets/textures/background.jpg");
     buttonNormal = LoadTexture("assets/textures/button_normal.png");
     buttonHover = LoadTexture("assets/textures/button_hover.png");
     logo = LoadTexture("assets/textures/Logo.PNG");
-    runSprite = LoadTexture("assets/textures/Running.png");
-    jumpSprite = LoadTexture("assets/textures/Jumping.png");
 
     if (background.id > 0 && buttonNormal.id > 0) { // id représente l’identifiant OpenGL de la texture si > 0 alors texture chargée
         texturesLoaded = true;
@@ -61,10 +42,6 @@ void InitMenu() { // initialise tous les elements du menu
 
     }
 
-    // definition des frames pour l'animation
-    frameRecRun = (Rectangle){0, 0, runSprite.width / 4, runSprite.height}; // frameRecRun vas correspondre a une case de 64 * 64 pixels de chaque mouvement
-    frameRecJump = (Rectangle){0, 0, jumpSprite.width / 4, jumpSprite.height};
-    
     // charger et jouer la musique du menu
     menuMusic = LoadMusicStream("assets/sounds/OpeningTitles.mp3");
 
@@ -86,80 +63,7 @@ void UpdateMenu() {
         UpdateMusicStream(menuMusic);
     }
     mousePos = GetMousePosition();
-    // ne deplacer le personnage que quand il ne saute pas (sinon il risque de voler)
-    if (!isJumping) {
-        playerX += speed * direction; // vitesse de déplacement du personnage
-        // changement de direction aléatoire
-        if (GetRandomValue(0, 400) == 1 && !isJumping) { // 1 chance sur 400 de changer de direction chaque frame
-            direction *= -1; // inverser la direction
-        }
-    } else {
-        playerX += speed * direction; // il se deplacer egalement en sautant
-    }
-
-        // Gestion de collision bord d'écran
-    if (playerX <= 0 ) {
-        playerX = 0;
-        direction = 1; // rebondir vers la droite
-    }
-
-    if (playerX + frameRecRun.width * scale >= 1280) { 
-        playerX = 1280 - frameRecRun.width * scale; // fait demi-tour une fois arriver au bout de la map
-        direction = -1; // rebondir vers la gauche
-    }
-
-    // Mettre à jour l'animation du personnage
-    if (!isJumping) {
-        frameRunning++;
-        if (frameRunning >6) { // changer d'animation toute les 6 frames
-            frameRunning = 0; // on remet a 0 le compteur de frame destiné a changer l'animation
-            frameRecRun.x += frameRecRun.width;
-            if (frameRecRun.x >= runSprite.width) {
-                frameRecRun.x = 0; // on remet revient a la 1ere image de l'animation pour faire boucler 
-            }
-        }
-        /* Voici un cycle complet d'animation :
-        x = 0   → Frame 1 (image) les conditions de changement de frame se font quand frameRunning > 6
-        x = 64  → Frame 2(image)
-        x = 128 → Frame 3
-        x = 192 → Frame 4
-        x = 256 → Dépassement ! Retour à x = 0 (Frame 1)
-        */
-
-        // declancher le saut random
-        if (GetRandomValue(0, 200) == 1) { // 1 chance sur 200 de sauter chaque frame
-            isJumping = true;
-            jumpVelocity = -15.0f; // vitesse initiale du saut
-            // reset jump animation frame
-            frameRecJump.x = 0;
-            frameJumping = 0;
-        }
-    } else {
-        // animation de saut
-        frameJumping++;
-        if (frameJumping >5) {
-            frameJumping = 0;
-            frameRecJump.x += frameRecJump.width;
-            if (frameRecJump.x >= jumpSprite.width) {
-                frameRecJump.x = 0;
-            }
-        }
-        // physique du saut
-        playerY += jumpVelocity;
-        jumpVelocity += 1.0f; // gravité
-        
-        // atterrir
-        if (playerY >= 450) {
-            playerY = 450;
-            isJumping = false;
-            // reset jump frame
-            frameRecJump.x = 0;
-            frameJumping = 0;
-        }
-    }
 }
-
-            
 
 //Fonction pour dessiner un bouton pixel art personnalisé
 bool DrawPixelButton (Rectangle bounds, const char* text, int fontSize) {
@@ -169,7 +73,7 @@ bool DrawPixelButton (Rectangle bounds, const char* text, int fontSize) {
     // Dessiner la texture du bouton
     if (texturesLoaded) {
         Texture2D currentTexture = isHovered ? buttonHover : buttonNormal; // change la texture si on passe sur le rectangle
-        DrawTexturePro( // version avancée qui permet de redimensionner la texture
+        DrawTexturePro( // version avancée 
             currentTexture,
             (Rectangle){0, 0, (float)currentTexture.width, (float)currentTexture.height},
             bounds, // represente la zone rectangulaire du bouton 
@@ -241,45 +145,8 @@ void DrawMenu() {
                 DrawText("PVP", 600, 162, 40, BLACK); // Ombre
                 DrawText("PVP", 602, 160, 40, ORANGE);
             }
-            // Dessiner le personnage animé
-            if (!isJumping) {
-                // mode course
-                Rectangle dest = {
-                    playerX,
-                    playerY,
-                    frameRecRun.width * scale,  // ← Toujours positif
-                    frameRecRun.height * scale
-                };
-                //mettre l'effet miroir
-                if (direction == -1) {
-                    // inverser le sprit
-                    Rectangle flippedSource = frameRecRun;
-                    flippedSource.width = -flippedSource.width; // inverser la largeur pour effet miroir
-                    DrawTexturePro(runSprite, flippedSource, dest, (Vector2){0, 0}, 0.0f, WHITE);
-                } else {
-                // Direction normale
-                DrawTexturePro(runSprite, frameRecRun, dest, (Vector2){0,0}, 0.0f, WHITE);
-            }
-            } else {
-                // mode saut 
-                Rectangle dest = {
-                    playerX,
-                    playerY,
-                    frameRecJump.width * scale,  // ← Toujours positif
-                    frameRecJump.height * scale
-                };
-
-                // effet miroir pour le saut
-                if (direction == -1) {
-                    Rectangle flippedSource = frameRecJump;
-                    flippedSource.width = -flippedSource.width; // inverser la largeur pour effet miroir
-                    DrawTexturePro(jumpSprite, flippedSource, dest, (Vector2){0,0}, 0.0f, WHITE);
-                } else {
-                // Direction normale
-                DrawTexturePro(jumpSprite, frameRecJump, dest, (Vector2){0,0}, 0.0f, WHITE);
-            }
-        }
-
+            
+            
             // Boutons
             if (DrawPixelButton((Rectangle){ 440, 280, 400, 70 }, "JOUER", 40)) {
                 StartGame();
@@ -357,7 +224,6 @@ void DrawMenu() {
             
         } break;
     }
-    
 }
 
 void CleanupMenu() {
@@ -370,8 +236,6 @@ void CleanupMenu() {
         UnloadTexture(buttonNormal);
         UnloadTexture(buttonHover);
         UnloadTexture(logo);
-        UnloadTexture(runSprite);
-        UnloadTexture(jumpSprite);
         TraceLog(LOG_INFO, "Textures du menu libérées");
     }
     texturesLoaded = false;
