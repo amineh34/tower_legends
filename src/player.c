@@ -1,6 +1,7 @@
 #include <raylib.h>
 #include "player.h"
 #include <stdio.h>
+#include <stdlib.h> // EXIT_SUCCESS / EXIT_FAILURE
 
 //Initialisation d'un joueur avec ses valeurs de départ
 Player InitPlayer(PlayerID id){
@@ -25,35 +26,35 @@ Player InitPlayer(PlayerID id){
 }
 
 //ajouter de l'or 
-void AddGold(Player* player, int amount){
+int AddGold(Player* player, int amount){
     if(!player->isAlive){
-        return false;
+        return EXIT_FAILURE;
     }
 
     player->gold += amount;
     TraceLog(LOG_INFO, "Joueur %d: +%d gold (Total: %d)",
     player->id + 1, amount, player->gold);
-    return true;
+    return EXIT_SUCCESS;
 }
 
 //retirer de l'or
-bool SpendGold(Player* player, int amount){
+int SpendGold(Player* player, int amount){
     if(!player->isAlive){
-        return false;
+        return EXIT_FAILURE;
     }
     if(player->gold >= amount){
         player->gold -= amount;
         TraceLog(LOG_INFO, "Joueur %d: -%d gold (Restant: %d)",
-        player->id, amount, player->gold);
-        return true;
+        player->id + 1, amount, player->gold);
+        return EXIT_SUCCESS;
     }
     TraceLog(LOG_INFO, "Joueur %d: Pas assez d'or! (Besoin: %d, Possède: %d)",
-    player->id, amount, player->gold);
-    return false;
+    player->id + 1, amount, player->gold);
+    return EXIT_FAILURE;
 }
 
 //Retirer des vies au joueur
-void LoseLife(Player* player, int amount){
+bool LoseLife(Player* player, int amount){
     if(!player->isAlive){
         return false;
     }
@@ -67,6 +68,8 @@ void LoseLife(Player* player, int amount){
     }else{
         TraceLog(LOG_INFO, "Joueur %d: -%d vies (Restant: %d)", player->id + 1, amount, player->lives);
     }
+
+    return true;
 }
 
 //Vérifier si un joueur peut acheter une tour 
@@ -88,12 +91,13 @@ bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D textur
     if(player->towerCount >= MAX_TOWERS){
         TraceLog(LOG_INFO, "Joueur %d: Limite de tours attteinte! (%d/%d)", 
         player->id + 1, player->towerCount,MAX_TOWERS);
+        return false;
     }
 
     int cost = GetTowerCost(type);
 
     //vérifier sle joueur a assez d'or
-    if(!SpendGold(player, cost)){
+    if(SpendGold(player, cost) != EXIT_SUCCESS){
         return false;
     }
 
@@ -115,7 +119,7 @@ bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D textur
 //Mettre a jour toutes les tours du joueur
 void UpdatePlayerTowers(Player* player, float deltaTime){
     if (!player->isAlive){
-        return false;
+        return;
     }
 
     for (int i = 0; i < MAX_TOWERS; i++){
@@ -128,7 +132,7 @@ void UpdatePlayerTowers(Player* player, float deltaTime){
 //Dessiner toutes les tours du joueur 
 void DrawPlayerTowers(Player* player){
     if(!player->isAlive){
-        return false;
+        return;
     }
 
     //Couleur selon le joueur (bleu pour P1, Rouge pour P2)
@@ -146,7 +150,7 @@ void DrawPlayerTowers(Player* player){
 void DrawPlayerHUD(Player* player, Vector2 position){
     if(!player->isAlive){
         DrawText("DÉFAITE!", position.x, position.y, 40, RED);
-        return false;
+        return;
     }
 
     //Afficher l'or
