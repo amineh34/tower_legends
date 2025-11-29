@@ -26,38 +26,32 @@ Player InitPlayer(PlayerID id){
 }
 
 //ajouter de l'or 
-int AddGold(Player* player, int amount){
-    if(!player->isAlive){
-        return EXIT_FAILURE;
-    }
+void AddGold(Player* player, int amount){
+    if(!player->isAlive) return;
+    
 
     player->gold += amount;
     TraceLog(LOG_INFO, "Joueur %d: +%d gold (Total: %d)",
     player->id + 1, amount, player->gold);
-    return EXIT_SUCCESS;
 }
 
 //retirer de l'or
-int SpendGold(Player* player, int amount){
-    if(!player->isAlive){
-        return EXIT_FAILURE;
-    }
+bool SpendGold(Player* player, int amount){
+    if(!player->isAlive) return false;
     if(player->gold >= amount){
         player->gold -= amount;
         TraceLog(LOG_INFO, "Joueur %d: -%d gold (Restant: %d)",
         player->id + 1, amount, player->gold);
-        return EXIT_SUCCESS;
+        return true;
     }
     TraceLog(LOG_INFO, "Joueur %d: Pas assez d'or! (Besoin: %d, Possède: %d)",
     player->id + 1, amount, player->gold);
-    return EXIT_FAILURE;
+    return false;
 }
 
 //Retirer des vies au joueur
-bool LoseLife(Player* player, int amount){
-    if(!player->isAlive){
-        return false;
-    }
+void LoseLife(Player* player, int amount){
+    if(!player->isAlive) return;
 
     player->lives -= amount;
 
@@ -68,27 +62,22 @@ bool LoseLife(Player* player, int amount){
     }else{
         TraceLog(LOG_INFO, "Joueur %d: -%d vies (Restant: %d)", player->id + 1, amount, player->lives);
     }
-
-    return true;
 }
 
 //Vérifier si un joueur peut acheter une tour 
 bool CanAffordTower(Player* player, TowerType type){
-    if(!player->isAlive){
-        return false;
-    }
+    if(!player->isAlive) return false;
+    
     int cost = GetTowerCost(type);
     return player->gold >= cost;
 }
 
 //Acheter une tour et la placer
 bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D texture){
-    if(!player->isAlive){
-        return false;
-    }
+    if(!player->isAlive) return false;
 
     //vérifier si on a atteint la limite de tours
-    if(player->towerCount >= MAX_TOWERS){
+    if (player->towerCount >= MAX_TOWERS){
         TraceLog(LOG_INFO, "Joueur %d: Limite de tours attteinte! (%d/%d)", 
         player->id + 1, player->towerCount,MAX_TOWERS);
         return false;
@@ -118,9 +107,7 @@ bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D textur
 
 //Mettre a jour toutes les tours du joueur
 void UpdatePlayerTowers(Player* player, float deltaTime){
-    if (!player->isAlive){
-        return;
-    }
+    if (!player->isAlive) return;
 
     for (int i = 0; i < MAX_TOWERS; i++){
         if(player->towers[i].active){
@@ -131,9 +118,7 @@ void UpdatePlayerTowers(Player* player, float deltaTime){
 
 //Dessiner toutes les tours du joueur 
 void DrawPlayerTowers(Player* player){
-    if(!player->isAlive){
-        return;
-    }
+    if(!player->isAlive) return;
 
     //Couleur selon le joueur (bleu pour P1, Rouge pour P2)
     Color playerColor = (player->id == PLAYER_1) ? BLUE : RED;
@@ -176,12 +161,8 @@ void DrawPlayerHUD(Player* player, Vector2 position){
 
 //Obtenir une tour du joueur par index 
 Tower* GetPlayerTower(Player* player, int index){
-    if(index < 0 || index >= MAX_TOWERS){
-        return NULL;
-    }
-    if(!player->towers[index].active){
-        return NULL;
-    }
+    if(index < 0 || index >= MAX_TOWERS) return NULL;
+    if(!player->towers[index].active) return NULL;
     return &player->towers[index];
 }
 
