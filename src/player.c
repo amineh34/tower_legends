@@ -42,11 +42,11 @@ bool SpendGold(Player* player, int amount){
         player->gold -= amount;
         TraceLog(LOG_INFO, "Joueur %d: -%d gold (Restant: %d)",
         player->id + 1, amount, player->gold);
-        return EXIT_SUCCESS;
+        return true;
     }
     TraceLog(LOG_INFO, "Joueur %d: Pas assez d'or! (Besoin: %d, Possède: %d)",
     player->id + 1, amount, player->gold);
-    return EXIT_FAILURE;
+    return false;
 }
 
 //Retirer des vies au joueur
@@ -62,27 +62,22 @@ void LoseLife(Player* player, int amount){
     }else{
         TraceLog(LOG_INFO, "Joueur %d: -%d vies (Restant: %d)", player->id + 1, amount, player->lives);
     }
-
-    return true;
 }
 
 //Vérifier si un joueur peut acheter une tour 
 bool CanAffordTower(Player* player, TowerType type){
-    if(!player->isAlive){
-        return false;
-    }
+    if(!player->isAlive) return false;
+    
     int cost = GetTowerCost(type);
     return player->gold >= cost;
 }
 
 //Acheter une tour et la placer
 bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D texture){
-    if(!player->isAlive){
-        return false;
-    }
+    if(!player->isAlive) return false;
 
     //vérifier si on a atteint la limite de tours
-    if(player->towerCount >= MAX_TOWERS){
+    if (player->towerCount >= MAX_TOWERS){
         TraceLog(LOG_INFO, "Joueur %d: Limite de tours attteinte! (%d/%d)", 
         player->id + 1, player->towerCount,MAX_TOWERS);
         return false;
@@ -166,12 +161,8 @@ void DrawPlayerHUD(Player* player, Vector2 position){
 
 //Obtenir une tour du joueur par index 
 Tower* GetPlayerTower(Player* player, int index){
-    if(index < 0 || index >= MAX_TOWERS){
-        return NULL;
-    }
-    if(!player->towers[index].active){
-        return NULL;
-    }
+    if(index < 0 || index >= MAX_TOWERS) return NULL;
+    if(!player->towers[index].active) return NULL;
     return &player->towers[index];
 }
 

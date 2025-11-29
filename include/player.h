@@ -29,12 +29,12 @@ Player InitPlayer(PlayerID id);
 void ResetPlayer(Player* player);
 
 //Gestion de l'économie 
-int AddGold(Player* player, int amount);
-int SpendGold(Player* player, int amount);
+void AddGold(Player* player, int amount);
+bool SpendGold(Player* player, int amount);
 bool CanAffordTower(Player* player, TowerType type);
 
 //Gestion des vies
-bool LoseLife(Player* player, int amount);
+void LoseLife(Player* player, int amount);
 
 //Gestion des tours
 bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D texture);
