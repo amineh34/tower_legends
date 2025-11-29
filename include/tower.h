@@ -5,15 +5,15 @@
 #include <stdbool.h>
 
 // classes des differents types de tours
-typedef enum { //type enum (liste de constante)
-    TOWER_KING,
-    TOWER_ARCHER,
-    TOWER_CANNON,
+typedef enum { //type enum (liste d'identification)
+    TOWER_KING, // = 0
+    TOWER_ARCHER, // = 1
+    TOWER_CANNON, // = 2
     TOWER_TYPE_COUNT // Permet de connaitre nombre total de types
 } TowerType;
 
 // Les stats d'une tour
-typedef struct {
+typedef struct { // model de reference pour chaque tour
     TowerType type;
     const char* name;
     int cost;
@@ -25,7 +25,7 @@ typedef struct {
 } TowerStats;
 
 // tour réelle placée sur la carte 
-typedef struct {
+typedef struct { // instance réelle d'une tour 
     TowerType type;
     Vector2 position;
     int owner; // 0 = Joueurs 1 et 1 = Joueur 2
@@ -41,7 +41,7 @@ typedef struct {
     Texture2D texture;
 } Tower;
 
-// Les fonction pour la gestion des tours 
+// Les fonction getters pour la gestion des tours 
 TowerStats GetTowerStats(TowerType type);
 int GetTowerCost(TowerType type);
 
@@ -60,3 +60,4 @@ bool CanTowerShoot(Tower* tower); //true si la tour peut tirer
 void ResetTowerCooldown(Tower* tower);// remet a 0 apres un tir
 
 #endif
+
