@@ -4,9 +4,9 @@
 #include <raylib.h>
 #include "tower.h"
 
-#define MAX_TOWERS 4
+#define MAX_TOWERS 6
 #define STARTING_GOLD 300
-#define STARTING_LIVES 20
+#define STARTING_LIVES 500
 
 typedef enum {
     PLAYER_1 = 0,
@@ -29,8 +29,8 @@ Player InitPlayer(PlayerID id);
 void ResetPlayer(Player* player);
 
 //Gestion de l'économie 
-void addGold(Player* player, int amount);
-bool spendGold(Player* player, int amount);
+void AddGold(Player* player, int amount);
+bool SpendGold(Player* player, int amount);
 bool CanAffordTower(Player* player, TowerType type);
 
 //Gestion des vies
