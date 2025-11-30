@@ -373,7 +373,6 @@ void CleanupMenu() {
         UnloadTexture(logo);
         UnloadTexture(runSprite);
         UnloadTexture(jumpSprite);
-        Exit_ennemies();
         TraceLog(LOG_INFO, "Textures du menu libérées");
     }
     texturesLoaded = false;
