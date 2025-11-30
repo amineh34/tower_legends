@@ -1,2 +1,241 @@
+#include "enemy.h"
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdint.h>
 #include <raylib.h>
+#include <float.h>
+#include <stdio.h>
 
+
+Texture2D enemyTextures[ENEMY_TYPE_COUNT];
+const char* enemySpritePaths[ENEMY_TYPE_COUNT] = {
+    "assets/V1/ennemies/Orc.png",
+    "assets/V1/ennemies/Soldier.png",
+    "assets/V1/ennemies/arrow.png"
+};
+
+Vector2 spawnTop     = { 550, 20 };
+Vector2 spawnBottom  = { 550, 640 };
+Vector2 attackTargetLeft  = { 120, 640 };
+Vector2 attackTargetRight = { 1160, 640 };
+static const int frames_orc[]     = { 6,8,6,6,4,4 }; 
+static const int frames_soldier[] = { 6,8,6,6,9,4,4 };
+static const int frames_arrow[]   = { 1 };
+static const int* enemyTypeFrames[] = {
+    frames_orc,
+    frames_soldier,
+    frames_arrow 
+};
+static const int enemyTypeStateCounts[] = {
+    6,
+    7,
+    1  
+};
+
+
+
+static const int enemyCanSpawn[ENEMY_TYPE_COUNT] = { 1, 1, 0 }; 
+static const int enemySpawnPref[ENEMY_TYPE_COUNT] = { SPAWN_TOP, SPAWN_BOTTOM, SPAWN_TOP };
+static const int enemyAttackPref[ENEMY_TYPE_COUNT] = { ATTACK_LEFT, ATTACK_RIGHT, ATTACK_RIGHT };
+float timer = 0.0f;
+float waveInterval = 12.0f;
+static int enemyCapacity = 20;
+static int nextEnemyId = 1;
+static float spawnIntervalBetween = 0.25f;
+static int enemiesPerWave = 10;
+static int spawnedThisWave = 0;
+static int waveIndex = 1;
+Enemy *enemies;
+static int waveSpawning = true;
+static int enemy_vivant = 0;
+
+static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
+    e->id = nextEnemyId++;
+    e->alive = true;
+    e->type = t;
+    e->state = ENEMY_MOVING;
+    e->position = pos;
+    e->spawnPosition = pos;
+    e->hp = 100.0f;
+    e->maxHp = 100.0f;
+    e->damage = 100;
+    e->speed = 1;
+    e->attackCooldown = 1;
+    e->lastAttack = 0;
+    // Use pref for initial target if not explicitly set:
+    e->target = (enemyAttackPref[t] == ATTACK_LEFT) ? attackTargetLeft : attackTargetRight;
+    e->texture = enemyTextures[t];
+    e->userData = NULL;
+    e->deathStartTime = 0;
+}
+bool InitManager() {
+    if(enemyTextures[0].id == 0){
+        for (int i = 0; i < ENEMY_TYPE_COUNT; i++) {
+            enemyTextures[i] = LoadTexture(enemySpritePaths[i]);
+        }
+        enemies = (Enemy*)calloc(enemyCapacity,sizeof(Enemy));
+    }
+    if (!enemies) return false;
+    Enemy_Update();
+    return true;
+}
+
+void SpawnOne(EnemyType type) {
+    if (!enemies) return;
+    if (!enemyCanSpawn[type]) return; // Arrow: not spawnable
+    if (spawnedThisWave >= enemyCapacity) return;
+    int slot = FindFreeSlot();
+    if (slot < 0) return;
+    Enemy* e = &enemies[slot];
+    memset(e, 0, sizeof(Enemy));
+    // set spawn position according to type preference:
+    Vector2 spawnPos = (enemySpawnPref[type] == SPAWN_BOTTOM) ? spawnBottom : spawnTop;
+    InitEnemy(e, type, spawnPos);
+    // set attack target according to type preference:
+    e->target = (enemyAttackPref[type] == ATTACK_LEFT) ? attackTargetLeft : attackTargetRight;
+    enemy_vivant++;
+}
+
+void Enemy_Damage(Enemy* e, float amount) {
+    if (!e || !e->alive) return;
+    e->hp -= amount;
+    if (e->hp <= 0.0f) {
+        e->hp = 0.0f;
+        Enemy_Kill(e);
+    }
+}
+
+void Enemy_Kill(Enemy* e) {
+    if (!e || !e->alive) return;
+    e->state = ENEMY_DYING;
+    // not instantly e->alive = false; keep alive for draw/dying animation
+    enemy_vivant--;
+    // store death start time (destroy slot after end of animation)
+    if (e->deathStartTime == 0) {
+        e->deathStartTime = GetTime();
+    }
+}
+
+void SelectTarget(Enemy* e) {
+    e->target = (Vector2){550,250};
+}
+
+
+void Enemy_Update() {
+    if (!enemies) return;
+    Enemy_Move(0.1f);
+    timer += GetFrameTime() * 5.0f; // keep animations moving
+
+    // Spawning logic (as you already had)
+    if (enemy_vivant == 0 && spawnedThisWave > 0) {
+        waveIndex++;
+        //passage a la wave suivante
+    }
+    if (waveSpawning) {
+        EnemyType t = (EnemyType)(spawnedThisWave % ENEMY_TYPE_COUNT);
+        printf("%i",t);
+        SpawnOne(t);
+        spawnedThisWave++;
+        if (spawnedThisWave >= enemiesPerWave || spawnedThisWave >= enemyCapacity) {
+            spawnedThisWave = 0;
+            waveSpawning = false;
+        }
+        
+    }
+
+    // Clean up dying enemies when animation is complete:
+    for (int i = 0; i < enemyCapacity; ++i) {
+        Enemy* e = &enemies[i];
+        if (e->state == ENEMY_DYING && e->deathStartTime > 0) {
+            double elapsed = GetTime() - e->deathStartTime;
+            int type = e->type;
+            int stateIndex = ENEMY_DYING; // if your state enum has that index
+            if (stateIndex >= enemyTypeStateCounts[type]) {
+                stateIndex = enemyTypeStateCounts[type] - 1;
+            }
+            // Default per frame timing — or calculate from your game
+            float perFrame = 0.2f; // adjust according to your animations
+            int frames = enemyTypeFrames[type][stateIndex];
+            float deathDuration = frames * perFrame;
+            if (elapsed >= deathDuration) {
+                // free the slot
+                e->alive = false;
+                e->state = 0; // reset
+                e->deathStartTime = 0.0;
+            }
+        }
+    }
+}
+
+void Enemy_Draw(void) {
+    if (!enemies){
+        printf("erreur 1");
+        return;
+    }
+    timer += GetFrameTime()*5.0f; // keep timer updated for animation
+
+    for (int i = 0; i < enemyCapacity; ++i) {
+        Enemy* e = &enemies[i];
+        // draw living enemies and dying ones
+        if (e->alive || e->state == ENEMY_DYING) {
+            // clamp and map state index to the per-type array:
+            int type = e->type;
+            int stateIndex = e->state;
+            if (stateIndex < 0) stateIndex = 0;
+            if (stateIndex >= enemyTypeStateCounts[type]) {
+                stateIndex = enemyTypeStateCounts[type] - 1;
+            }
+            int frames = enemyTypeFrames[type][stateIndex];
+            int frameIndex = ((int)timer) % frames;
+            Rectangle source = (Rectangle){ frameIndex * 100, e->state * 100, 100, 100 };
+            Rectangle dest = (Rectangle){ e->position.x, e->position.y, 100*2, 100*2 };
+            if (e->target.x < e->position.x) source.width = -source.width;
+            DrawTexturePro(e->texture, source, dest, (Vector2){0,0}, 0, WHITE);
+        }
+    }
+}
+
+Enemy* Enemy_GetById(int id) {
+    if (id <= 0 || !enemies) return NULL;
+    for (int i = 0; i < enemyCapacity; ++i) {
+        if (enemies[i].alive && enemies[i].id == id) return &enemies[i];
+    }
+    return NULL;
+}
+
+int FindFreeSlot() {
+    for (int i = 0; i < enemyCapacity; ++i) {
+        if (!enemies[i].alive) return i;
+    }
+    return -1;
+}
+
+void Exit_ennemies(){
+    if(enemyTextures==NULL){
+        for (int i = 0; i < ENEMY_TYPE_COUNT; i++) {
+            UnloadTexture(enemyTextures[i]);
+        }
+    }
+}   
+void Enemy_Move(float dt) {
+    if (!enemies) return;
+
+    for (int i = 0; i < enemyCapacity; i++) {
+        Enemy* e = &enemies[i];
+        if (!e->alive) continue;
+        if (e->state != ENEMY_MOVING) return;
+        Vector2 dir = { e->target.x - e->position.x, e->target.y - e->position.y };
+        float distance = sqrtf(dir.x*dir.x + dir.y*dir.y);
+
+        if (distance > 0.0f) {
+            dir.x /= distance;
+            dir.y /= distance;
+            e->position.x += dir.x * e->speed;
+            e->position.y += dir.y * e->speed;
+            if (distance < e->speed ) {
+                e->state = ENEMY_IDLE;
+            }
+        }
+    }
+}

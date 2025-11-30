@@ -22,6 +22,7 @@ typedef struct { // model de reference pour chaque tour
     float fireRate;
     float health;
     float maxHealth;
+    Vector2 position;
 } TowerStats;
 
 // tour réelle placée sur la carte 
