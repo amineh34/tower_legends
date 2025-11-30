@@ -6,7 +6,7 @@
 typedef enum EnemyType {
     ENEMY_ORC,
     ENEMY_ARCHER,
-    ENEMY_mercenary,
+    ENEMY_ARROW,
     ENEMY_TYPE_COUNT
 } EnemyType;
 
@@ -16,7 +16,8 @@ typedef enum EnemyState {
     ENEMY_ATTACKING,
     ENEMY_ATTACKING2,
     ENEMY_BOOSTING,
-    ENEMY_DYING
+    ENEMY_DYING,
+    ENEMY_DEAD
 } EnemyState;
 
 typedef enum {

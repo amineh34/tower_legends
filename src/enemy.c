@@ -17,8 +17,8 @@ const char* enemySpritePaths[ENEMY_TYPE_COUNT] = {
 
 Vector2 spawnTop     = { 550, 20 };
 Vector2 spawnBottom  = { 550, 640 };
-Vector2 attackTargetLeft  = { 120, 640 };
-Vector2 attackTargetRight = { 1160, 640 };
+Vector2 attackTargetLeft  = { 1000, 320 };
+Vector2 attackTargetRight = { 30, 320 };
 static const int frames_orc[]     = { 6,8,6,6,4,4 }; 
 static const int frames_soldier[] = { 6,8,6,6,9,4,4 };
 static const int frames_arrow[]   = { 1 };
@@ -42,7 +42,8 @@ float timer = 0.0f;
 float waveInterval = 12.0f;
 static int enemyCapacity = 20;
 static int nextEnemyId = 1;
-static float spawnIntervalBetween = 0.25f;
+static float spawnIntervalBetween = 1.0f; // 1 second between spawns
+static float spawnTimer = 0.0f;
 static int enemiesPerWave = 10;
 static int spawnedThisWave = 0;
 static int waveIndex = 1;
@@ -63,7 +64,6 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->speed = 1;
     e->attackCooldown = 1;
     e->lastAttack = 0;
-    // Use pref for initial target if not explicitly set:
     e->target = (enemyAttackPref[t] == ATTACK_LEFT) ? attackTargetLeft : attackTargetRight;
     e->texture = enemyTextures[t];
     e->userData = NULL;
@@ -109,9 +109,7 @@ void Enemy_Damage(Enemy* e, float amount) {
 void Enemy_Kill(Enemy* e) {
     if (!e || !e->alive) return;
     e->state = ENEMY_DYING;
-    // not instantly e->alive = false; keep alive for draw/dying animation
     enemy_vivant--;
-    // store death start time (destroy slot after end of animation)
     if (e->deathStartTime == 0) {
         e->deathStartTime = GetTime();
     }
@@ -124,44 +122,43 @@ void SelectTarget(Enemy* e) {
 
 void Enemy_Update() {
     if (!enemies) return;
-    Enemy_Move(0.1f);
-    timer += GetFrameTime() * 5.0f; // keep animations moving
-
-    // Spawning logic (as you already had)
+    float dt = GetFrameTime();
+    Enemy_Move(dt);
+    timer += dt * 5.0f; 
     if (enemy_vivant == 0 && spawnedThisWave > 0) {
         waveIndex++;
         //passage a la wave suivante
     }
-    if (waveSpawning) {
+    spawnTimer += dt;
+    if (waveSpawning && spawnTimer >= spawnIntervalBetween) {
+        spawnTimer = 0.0f;
         EnemyType t = (EnemyType)(spawnedThisWave % ENEMY_TYPE_COUNT);
-        printf("%i",t);
         SpawnOne(t);
         spawnedThisWave++;
         if (spawnedThisWave >= enemiesPerWave || spawnedThisWave >= enemyCapacity) {
             spawnedThisWave = 0;
             waveSpawning = false;
         }
-        
     }
 
-    // Clean up dying enemies when animation is complete:
     for (int i = 0; i < enemyCapacity; ++i) {
         Enemy* e = &enemies[i];
-        if (e->state == ENEMY_DYING && e->deathStartTime > 0) {
+        if (e->state == ENEMY_DYING || e->state == ENEMY_DEAD) {
+            // ensure death start time is set when death begins
+            if (e->deathStartTime == 0) e->deathStartTime = GetTime();
             double elapsed = GetTime() - e->deathStartTime;
             int type = e->type;
-            int stateIndex = ENEMY_DYING; // if your state enum has that index
+            int stateIndex = ENEMY_DYING;
             if (stateIndex >= enemyTypeStateCounts[type]) {
                 stateIndex = enemyTypeStateCounts[type] - 1;
             }
-            // Default per frame timing — or calculate from your game
-            float perFrame = 0.2f; // adjust according to your animations
+            float perFrame = 0.12f; // seconds per frame for death animation
             int frames = enemyTypeFrames[type][stateIndex];
             float deathDuration = frames * perFrame;
             if (elapsed >= deathDuration) {
-                // free the slot
+                // finished one full loop of death animation -> remove
                 e->alive = false;
-                e->state = 0; // reset
+                e->state = 0;
                 e->deathStartTime = 0.0;
             }
         }
@@ -170,16 +167,13 @@ void Enemy_Update() {
 
 void Enemy_Draw(void) {
     if (!enemies){
-        printf("erreur 1");
         return;
     }
-    timer += GetFrameTime()*5.0f; // keep timer updated for animation
+    timer += GetFrameTime()*5.0f;
 
     for (int i = 0; i < enemyCapacity; ++i) {
         Enemy* e = &enemies[i];
-        // draw living enemies and dying ones
-        if (e->alive || e->state == ENEMY_DYING) {
-            // clamp and map state index to the per-type array:
+        if (e->alive || e->state == ENEMY_DYING || e->state == ENEMY_DEAD) {
             int type = e->type;
             int stateIndex = e->state;
             if (stateIndex < 0) stateIndex = 0;
@@ -187,7 +181,18 @@ void Enemy_Draw(void) {
                 stateIndex = enemyTypeStateCounts[type] - 1;
             }
             int frames = enemyTypeFrames[type][stateIndex];
-            int frameIndex = ((int)timer) % frames;
+            int frameIndex = 0;
+            if (e->state == ENEMY_DYING || e->state == ENEMY_DEAD) {
+                // use per-enemy death timer so the death animation runs once from frame 0
+                if (e->deathStartTime == 0) e->deathStartTime = GetTime();
+                float perFrame = 0.12f;
+                double elapsed = GetTime() - e->deathStartTime;
+                int idx = (int)(elapsed / perFrame);
+                if (idx >= frames) idx = frames - 1;
+                frameIndex = idx;
+            } else {
+                frameIndex = ((int)timer) % frames;
+            }
             Rectangle source = (Rectangle){ frameIndex * 100, e->state * 100, 100, 100 };
             Rectangle dest = (Rectangle){ e->position.x, e->position.y, 100*2, 100*2 };
             if (e->target.x < e->position.x) source.width = -source.width;
@@ -224,7 +229,7 @@ void Enemy_Move(float dt) {
     for (int i = 0; i < enemyCapacity; i++) {
         Enemy* e = &enemies[i];
         if (!e->alive) continue;
-        if (e->state != ENEMY_MOVING) return;
+        if (e->state != ENEMY_MOVING) continue;
         Vector2 dir = { e->target.x - e->position.x, e->target.y - e->position.y };
         float distance = sqrtf(dir.x*dir.x + dir.y*dir.y);
 
@@ -233,8 +238,14 @@ void Enemy_Move(float dt) {
             dir.y /= distance;
             e->position.x += dir.x * e->speed;
             e->position.y += dir.y * e->speed;
-            if (distance < e->speed ) {
-                e->state = ENEMY_IDLE;
+            if (distance <= 1) {
+                if(e->type == ENEMY_ORC){
+                    e->state = ENEMY_ATTACKING;
+                }
+                if(e->type == ENEMY_ARCHER){
+                    e->state = ENEMY_ATTACKING;
+                    
+                }
             }
         }
     }
