@@ -1,5 +1,6 @@
 #include <raylib.h>
 #include "game.h"
+#include "enemy.h"
 
 static bool gameInitialized = false;
 
@@ -8,30 +9,25 @@ static bool mapLoaded = false;
 
 void InitGame(void) {
     gameInitialized = true;
-
-    // Ici tu chargeras ta map, tes textures, tes unités, etc.
-    TraceLog(LOG_INFO, "Game initialized!");
-
-    // charger la map
     mapTexture = LoadTexture("assets/map/mapv2.png");
     mapLoaded = (mapTexture.id > 0);
-    if (!mapLoaded) {
-        TraceLog(LOG_ERROR, "Impossible de charger la map !");
-    } else {
+    if (mapLoaded) {
         TraceLog(LOG_INFO, "Map chargee !");
+        InitManager(); // only once
+    } else {
+        TraceLog(LOG_ERROR, "Impossible de charger la map !");
     }
-
-    TraceLog(LOG_INFO, "Game initialized!");
 }
 
-
 void UpdateGame(void) {
-    // Mécanique du jeu (déplacements, tirs, tours, ennemis, collisions...)
+    // ... other game logic ...
+    Enemy_Update();
 }
 
 void DrawGame(void) {
     if (mapLoaded) {
         DrawTexture(mapTexture, 0, 0, WHITE);
+        InitManager();
     } else {
         ClearBackground(RED); // fond rouge si map non chargée
         DrawText("ERREUR: map non chargee !", 100, 100, 30, BLACK);

@@ -54,6 +54,7 @@ int main() {
     else if (gameState == STATE_GAME) {
         UpdateGame();
         DrawGame();
+        Enemy_Draw();
     }
 
 
