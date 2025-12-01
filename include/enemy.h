@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <raylib.h>
 #include "tower.h"
+#include "player.h"
 
 typedef enum EnemyType {
     ENEMY_ORC,
@@ -46,6 +47,7 @@ typedef struct Enemy {
     Vector2 target;
     Texture2D texture;
     double deathStartTime;
+    int goldValue;
     void* userData;
 } Enemy;
 
@@ -65,3 +67,6 @@ Enemy* Enemy_GetById(int id);
 void Enemy_Damage(Enemy* e, float amount);
 void Enemy_Kill(Enemy* e);
 void Enemy_SetTarget(Enemy* e, Tower* target);
+int Enemy_GetGoldValue(EnemyType* type);
+void Enemy_SetPlayer(Player* player);
+
