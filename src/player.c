@@ -1,7 +1,7 @@
 #include <raylib.h>
 #include "player.h"
 #include <stdio.h>
-#include <stdlib.h> // EXIT_SUCCESS / EXIT_FAILURE
+#include <stdlib.h> 
 
 //Initialisation d'un joueur avec ses valeurs de départ
 Player InitPlayer(PlayerID id){
