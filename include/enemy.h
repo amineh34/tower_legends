@@ -65,3 +65,5 @@ Enemy* Enemy_GetById(int id);
 void Enemy_Damage(Enemy* e, float amount);
 void Enemy_Kill(Enemy* e);
 void Enemy_SetTarget(Enemy* e, Tower* target);
+Rectangle EnemyHitbox(Enemy* e);
+
