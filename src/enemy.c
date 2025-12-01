@@ -14,6 +14,9 @@ const char* enemySpritePaths[ENEMY_TYPE_COUNT] = {
     "assets/V1/ennemies/Soldier.png",
     "assets/V1/ennemies/arrow.png"
 };
+Rectangle obstacles[] = {};
+int obstacleCount = 2;
+
 
 Vector2 spawnTop     = { 550, 20 };
 Vector2 spawnBottom  = { 550, 640 };
@@ -44,7 +47,7 @@ static int enemyCapacity = 20;
 static int nextEnemyId = 1;
 static float spawnIntervalBetween = 1.0f; // 1 second between spawns
 static float spawnTimer = 0.0f;
-static int enemiesPerWave = 10;
+static int enemiesPerWave = 30;
 static int spawnedThisWave = 0;
 static int waveIndex = 1;
 Enemy *enemies;
@@ -126,12 +129,17 @@ void SelectTarget(Enemy* e) {
 void Enemy_Update() {
     if (!enemies) return;
     float dt = GetFrameTime();
+
     Enemy_Move(dt);
+
     timer += dt * 5.0f; 
+
     if (enemy_vivant == 0 && spawnedThisWave > 0) {
         waveIndex++;
-        //passage a la wave suivante
+        waveSpawning = true;
+        spawnedThisWave = 0;
     }
+
     spawnTimer += dt;
     if (waveSpawning && spawnTimer >= spawnIntervalBetween) {
         spawnTimer = 0.0f;
@@ -146,7 +154,7 @@ void Enemy_Update() {
 
     for (int i = 0; i < enemyCapacity; ++i) {
         Enemy* e = &enemies[i];
-        if (e->state == ENEMY_DYING || e->state == ENEMY_DEAD) {
+        if ((e->state == ENEMY_DYING && e->type== 0) || e->state == ENEMY_DEAD) {
             // ensure death start time is set when death begins
             if (e->deathStartTime == 0) e->deathStartTime = GetTime();
             double elapsed = GetTime() - e->deathStartTime;
@@ -155,25 +163,49 @@ void Enemy_Update() {
             if (stateIndex >= enemyTypeStateCounts[type]) {
                 stateIndex = enemyTypeStateCounts[type] - 1;
             }
-            float perFrame = 0.12f; // seconds per frame for death animation
+            float perFrame = 0.12f; 
             int frames = enemyTypeFrames[type][stateIndex];
             float deathDuration = frames * perFrame;
             if (elapsed >= deathDuration) {
-                // finished one full loop of death animation -> remove
                 e->alive = false;
                 e->state = 0;
                 e->deathStartTime = 0.0;
+            }
+        }
+        if (e->state == ENEMY_ATTACKING) {
+        if (e->deathStartTime == 0) e->deathStartTime = GetTime(); // timer d'attaque
+        double elapsed = GetTime() - e->deathStartTime;
+
+        int type = e->type;
+        int stateIndex = ENEMY_ATTACKING;
+        if (stateIndex >= enemyTypeStateCounts[type]) {
+            stateIndex = enemyTypeStateCounts[type] - 1;
+        }
+        float perFrame = 0.12f;
+        int frames = enemyTypeFrames[type][stateIndex];
+        float attackDuration = frames * perFrame;
+
+        if (elapsed >= attackDuration) {
+            // Fin animation attaque → retour idle
+            e->state = ENEMY_IDLE;
+            e->deathStartTime = 0.0;
+            e->lastAttack = GetTime();
+        }
+    }
+
+    if (e->state == ENEMY_IDLE) {
+        double now = GetTime();
+        if (now - e->lastAttack >= e->attackCooldown) {
+            e->state = ENEMY_ATTACKING;
+            e->deathStartTime = 0.0; // reset timer
             }
         }
     }
 }
 
 void Enemy_Draw(void) {
-    if (!enemies){
-        return;
-    }
+    if (!enemies)return;
     timer += GetFrameTime()*5.0f;
-
     for (int i = 0; i < enemyCapacity; ++i) {
         Enemy* e = &enemies[i];
         if (e->alive || e->state == ENEMY_DYING || e->state == ENEMY_DEAD) {
@@ -185,7 +217,7 @@ void Enemy_Draw(void) {
             }
             int frames = enemyTypeFrames[type][stateIndex];
             int frameIndex = 0;
-            if (e->state == ENEMY_DYING || e->state == ENEMY_DEAD) {
+            if ((e->state == ENEMY_DYING && type== 0) || e->state == ENEMY_DEAD) {
                 // use per-enemy death timer so the death animation runs once from frame 0
                 if (e->deathStartTime == 0) e->deathStartTime = GetTime();
                 float perFrame = 0.12f;
@@ -193,7 +225,15 @@ void Enemy_Draw(void) {
                 int idx = (int)(elapsed / perFrame);
                 if (idx >= frames) idx = frames - 1;
                 frameIndex = idx;
-            } else {
+            } 
+            if (e->state == ENEMY_ATTACKING) {
+                if (e->deathStartTime == 0) e->deathStartTime = GetTime();
+                float perFrame = 0.12f;
+                double elapsed = GetTime() - e->deathStartTime;
+                int idx = (int)(elapsed / perFrame);
+                if (idx >= frames) idx = frames - 1;
+                frameIndex = idx;
+            }else {
                 frameIndex = ((int)timer) % frames;
             }
             Rectangle source = (Rectangle){ frameIndex * 100, e->state * 100, 100, 100 };
@@ -239,17 +279,70 @@ void Enemy_Move(float dt) {
         if (distance > 0.0f) {
             dir.x /= distance;
             dir.y /= distance;
-            e->position.x += dir.x * e->speed;
-            e->position.y += dir.y * e->speed;
-            if (distance <= 1) {
-                if(e->type == ENEMY_ORC){
-                    e->state = ENEMY_ATTACKING;
+            Vector2 newPos = {e->position.x + dir.x * e->speed, e->position.y + dir.y * e->speed };
+            Rectangle newRect = { newPos.x, newPos.y, 20, 20 };
+
+            bool blocked = false;
+
+            for (int k = 0; k < obstacleCount; k++) {
+                if (CheckCollisionRecs(newRect, obstacles[k])) {
+                    blocked = true;
+                    break;
                 }
-                if(e->type == ENEMY_ARCHER){
-                    e->state = ENEMY_ATTACKING;
-                    
+            }
+
+            for (int j = 0; j < enemyCapacity; j++) {
+                if (i == j) continue;
+                Enemy* other = &enemies[j];
+                if (!other->alive) continue;
+                if (CheckCollisionRecs(newRect, EnemyHitbox(other))) {
+                    blocked = true;
+                    break;
+                }
+            }
+
+            if (!blocked) {
+                e->position = newPos;
+                if (distance <= e->speed) {
+                    if (e->type == ENEMY_ORC || e->type == ENEMY_ARCHER) {
+                        e->state = ENEMY_ATTACKING;
+                    }
+                }
+            } else {
+                Vector2 sideStep = { -dir.y, dir.x };
+                Vector2 altPos = { e->position.x + sideStep.x * e->speed, e->position.y + sideStep.y * e->speed };
+                Rectangle altRect = { altPos.x, altPos.y, 20, 20 };
+
+                bool altBlocked = false;
+                for (int k = 0; k < obstacleCount; k++) {
+                    if (CheckCollisionRecs(altRect, obstacles[k])) {
+                        altBlocked = true;
+                        break;
+                    }
+                }
+                for (int j = 0; j < enemyCapacity; j++) {
+                    if (i == j) continue;
+                    Enemy* other = &enemies[j];
+                    if (!other->alive) continue;
+                    if (CheckCollisionRecs(altRect, EnemyHitbox(other))) {
+                        altBlocked = true;
+                        break;
+                    }
+                }
+
+                if (!altBlocked) {
+                    e->position = altPos; 
+                } else {
+                    SelectTarget(e);
                 }
             }
         }
     }
 }
+
+
+Rectangle EnemyHitbox(Enemy* e) {
+    return (Rectangle){ e->position.x, e->position.y, 20, 20 };
+}
+
+
