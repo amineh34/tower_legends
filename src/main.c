@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "game.h"
 #include "start.h"
+#include "enemy.h"
 
 #define RAYGUI_IMPLEMENTATION
 #include "../raygui.h"
@@ -54,6 +55,7 @@ int main() {
     else if (gameState == STATE_GAME) {
         UpdateGame();
         DrawGame();
+        Enemy_Draw();
     }
 
 
