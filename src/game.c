@@ -34,7 +34,7 @@ void InitGame(void) {
             player2 = InitPlayer(PLAYER_2);
             playersInitialized = true;
 
-            //Enemy_SetPlayer(&player1);
+            Enemy_SetPlayer(&player1);
 
             TraceLog(LOG_INFO,"Joueurs initialises avec systeme d'economie !");
         }
