@@ -1,4 +1,6 @@
 #include "tower.h"
+#include "game.h"
+#include "player.h"
 #include <stdio.h>
 
 //Les stats pour chaque type de tour
@@ -79,6 +81,14 @@ void DamageTower(Tower* tower, float damage){
         tower -> health = 0;
         tower -> active = false;
         TraceLog(LOG_INFO, "Tour detruite");
+    }
+    // Si c'est la tour du roi, infliger des dégats aux vies du joueur
+    if (tower->type == TOWER_KING) {
+        Player* owner = (tower->owner == 0) ? GetPlayer1() : GetPlayer2();
+        if (owner) {
+            // Convertir en int la valeur des dégâts
+            LoseLife(owner, (int)damage);
+        }
     }
 }
 
