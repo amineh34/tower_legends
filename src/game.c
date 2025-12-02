@@ -2,6 +2,7 @@
 #include "game.h"
 #include "enemy.h"
 #include "player.h"
+#include "tower.h"
 
 static bool gameInitialized = false;
 
@@ -20,6 +21,10 @@ static bool iconJ1Loaded = false;
 static Texture2D iconJ2Texture;
 static bool iconJ2Loaded = false;
 
+//textures pour les tours
+static Texture2D towerKingTexture;
+static bool towerKingTextureLoaded = false;
+
 
 void InitGame(void) {
     gameInitialized = true;
@@ -29,14 +34,31 @@ void InitGame(void) {
         TraceLog(LOG_INFO, "Map chargee !");
         InitManager(); // only once
 
+        //charger les textures des tours + verifier le chargement
+        towerKingTexture = LoadTexture("assets/V1/batiment/blue/Castle.png");
+        towerKingTextureLoaded = (towerKingTexture.id > 0);
+        if (towerKingTextureLoaded) {
+            TraceLog(LOG_INFO, "Texture tour du ROI chargee !");
+        } else {
+            TraceLog(LOG_ERROR, "Impossible de charger la texture de la tour du ROI !");
+        }
+
         if(!playersInitialized){
             player1 = InitPlayer(PLAYER_1);
             player2 = InitPlayer(PLAYER_2);
             playersInitialized = true;
 
+            // placer les tours du ROI pour chaque joueur au début de la partie
+            //On positionne les tours de Roi et les joueurs les achetes
+            Vector2 kingPositionP1 = {100, 400};
+            BuyTower(&player1, TOWER_KING, kingPositionP1, towerKingTexture);
+
+            Vector2 kingPositionP2 = {1100, 400};
+            BuyTower(&player2, TOWER_KING, kingPositionP2, towerKingTexture);
+
             //Enemy_SetPlayer(&player1);
 
-            TraceLog(LOG_INFO,"Joueurs initialises avec systeme d'economie !");
+            TraceLog(LOG_INFO,"Joueurs initialises avec systeme d'economie et chateaux!");
         }
     } 
     else {
@@ -79,24 +101,35 @@ void UpdateGame(void) {
         UpdatePlayerTowers(&player2, deltaTime);
         CheckDestroyedTowers(&player1);
         CheckDestroyedTowers(&player2);
+
+        // Vérifier les conditions de victoire
+        if (!player1.isAlive) {
+            TraceLog(LOG_INFO, "JOUEUR 2 GAGNE !");
+            // TODO: Afficher écran de victoire
+        }
+        if (!player2.isAlive) {
+            TraceLog(LOG_INFO, "JOUEUR 1 GAGNE !");
+            // TODO: Afficher écran de victoire
+        }
     }
 }
 
 void DrawGame(void) {
     if (mapLoaded) {
         DrawTexture(mapTexture, 0, 0, WHITE);
-        InitManager();
-
         if(playersInitialized){
-            DrawPlayerHUD(&player1, (Vector2){20, 20});
-            DrawPlayerHUD(&player1, (Vector2){1050, 20});
+            // Dessiner les tours des joueurs
             DrawPlayerTowers(&player1);
             DrawPlayerTowers(&player2);
+            // Dessiner les HUD des joueurs
+            DrawPlayerHUD(&player1, (Vector2){100, 30});
+            DrawPlayerHUD(&player2, (Vector2){1050, 30});
         }
     } else {
         ClearBackground(RED); // fond rouge si map non chargée
         DrawText("ERREUR: map non chargee !", 100, 100, 30, BLACK);
     }
+
 
     if (iconLoaded) {
         DrawTexturePro(

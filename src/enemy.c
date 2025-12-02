@@ -1,4 +1,5 @@
 #include "enemy.h"
+#include "game.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -100,6 +101,28 @@ void SpawnOne(EnemyType type) {
     InitEnemy(e, type, spawnPos);
     // set attack target according to type preference:
     e->target = (enemyAttackPref[type] == ATTACK_LEFT) ? attackTargetLeft : attackTargetRight;
+    // Assign a real tower target pointer (prefer king tower on the nearest side)
+    if (e->target.x > 640) {
+        // Right side -> player2
+        Player* p = GetPlayer2();
+        if (p) {
+            Tower* t = GetKingTower(p);
+            if (t) {
+                e->userData = t;
+                e->target = t->position;
+            }
+        }
+    } else {
+        // Left side -> player1
+        Player* p = GetPlayer1();
+        if (p) {
+            Tower* t = GetKingTower(p);
+            if (t) {
+                e->userData = t;
+                e->target = t->position;
+            }
+        }
+    }
     enemy_vivant++;
 }
 
@@ -186,6 +209,14 @@ void Enemy_Update() {
         float attackDuration = frames * perFrame;
 
         if (elapsed >= attackDuration) {
+            // Apply damage to target tower if set
+            if (e->userData) {
+                Tower* targetTower = (Tower*)e->userData;
+                // Only damage if still active
+                if (targetTower->active) {
+                    DamageTower(targetTower, (float)e->damage);
+                }
+            }
             // Fin animation attaque → retour idle
             e->state = ENEMY_IDLE;
             e->deathStartTime = 0.0;
