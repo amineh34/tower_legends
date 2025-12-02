@@ -86,7 +86,7 @@ bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D textur
     int cost = GetTowerCost(type);
 
     //vérifier sle joueur a assez d'or
-    if(SpendGold(player, cost) != EXIT_SUCCESS){
+    if(SpendGold(player, cost)){
         return false;
     }
 
