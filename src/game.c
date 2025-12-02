@@ -3,33 +3,49 @@
 #include "enemy.h"
 #include "player.h"
 #include "tower.h"
+#include "menu.h"
 
 static bool gameInitialized = false;
+static Music gameMusic; // musique du jeu
+static bool musicLoaded = false;
 
-static Texture2D mapTexture;
+// Section des creations des variables textures
+static Texture2D mapTexture; // texture de la map
 static bool mapLoaded = false;
+
+static Texture2D iconTexture; // icone du joueur
+static bool iconLoaded = false;
+
+static Texture2D iconJ1Texture; // icone joueur 1 (Roi)
+static bool iconJ1Loaded = false;
+
+static Texture2D iconJ2Texture; // icone joueur 2 (Roi)
+static bool iconJ2Loaded = false;
+//textures pour les tours
+static Texture2D towerKingTexture;
+static bool towerKingTextureLoaded = false;
+
+// creation des variables des joueurs
 static Player player1;
 static Player player2;
 static bool playersInitialized = false;
 
-static Texture2D iconTexture;
-static bool iconLoaded = false;
 
-static Texture2D iconJ1Texture;
-static bool iconJ1Loaded = false;
-
-static Texture2D iconJ2Texture;
-static bool iconJ2Loaded = false;
-
-//textures pour les tours
-static Texture2D towerKingTexture;
-static bool towerKingTextureLoaded = false;
 
 
 void InitGame(void) {
     gameInitialized = true;
     mapTexture = LoadTexture("assets/map/mapv2.png");
     mapLoaded = (mapTexture.id > 0);
+    gameMusic = LoadMusicStream("assets/sounds/game.mp3"); // musique du jeu chargée
+    if (gameMusic.frameCount > 0) {
+        PlayMusicStream(gameMusic);
+        SetMusicVolume(gameMusic, sliderMusicVol); // utiliser la variable du header menu.h
+        musicLoaded = true;
+        TraceLog(LOG_INFO, "Musique du jeu chargée !");
+    } else {
+        TraceLog(LOG_ERROR, "Impossible de chargée la musique du jeu !");
+    }
     if (mapLoaded) {
         TraceLog(LOG_INFO, "Map chargee !");
         InitManager(); // only once
@@ -94,6 +110,12 @@ void InitGame(void) {
 void UpdateGame(void) {
     // ... other game logic ...
     Enemy_Update();
+
+    if (musicLoaded){
+        SetMusicVolume(gameMusic, sliderMusicVol);
+        // On met à jour le stream musical
+        UpdateMusicStream(gameMusic);
+    }
 
     if(playersInitialized){
         float deltaTime = GetFrameTime();
