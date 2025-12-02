@@ -8,6 +8,28 @@
 #include <float.h>
 #include <stdio.h>
 
+//Valeurs en or pour chaque type d'ennemi 
+static const int enemyGoldValues[ENEMY_TYPE_COUNT] = {
+    25, //ENEMY_ORC
+    35, //ENEMY_ARCHER
+    10  //ENEMY_ARROW
+};
+
+//Pointeur vers le joueur qui recevra l'or
+static Player* rewardPlayer = NULL;
+
+//Défini quel joueur reçoit l'or
+void Enemy_SetPlayer(Player* player){
+    rewardPlayer = player;
+}
+
+//obtenir la valeur en or selon le type d'ennemi tue
+int Enemy_GetGoldValues(EnemyType type){
+    if(type >= 0 && type < ENEMY_TYPE_COUNT){
+        return enemyGoldValues[type];
+    }
+    return 0;
+}
 
 Texture2D enemyTextures[ENEMY_TYPE_COUNT];
 const char* enemySpritePaths[ENEMY_TYPE_COUNT] = {
@@ -73,6 +95,7 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->lastAttack = 0;
     e->target = (enemyAttackPref[t] == ATTACK_LEFT) ? attackTargetLeft : attackTargetRight;
     e->texture = enemyTextures[t];
+    e->goldValue = enemyGoldValues[t];
     e->userData = NULL;
     e->deathStartTime = 0;
 }
@@ -137,6 +160,14 @@ void Enemy_Damage(Enemy* e, float amount) {
 
 void Enemy_Kill(Enemy* e) {
     if (!e || !e->alive) return;
+
+    //Donner l'or au joeur quand un ennemi meurt
+    if(rewardPlayer != NULL && rewardPlayer->isAlive){
+        AddGold(rewardPlayer, e->goldValue);
+        TraceLog(LOG_INFO,"Ennemi tué! +%d gold pour joueur %d (Type: %d)",
+        e->goldValue, rewardPlayer->id + 1, e->type);
+    }
+
     e->state = ENEMY_DYING;
     enemy_vivant--;
     if (e->deathStartTime == 0) {
