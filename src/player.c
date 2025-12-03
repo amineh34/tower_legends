@@ -122,7 +122,7 @@ void DrawPlayerTowers(Player* player){
     if(!player->isAlive) return;
 
     //Couleur selon le joueur (bleu pour P1, Rouge pour P2)
-    Color playerColor = (player->id == PLAYER_1) ? BLUE : RED;
+    Color playerColor = (player->id == PLAYER_1) ? WHITE : WHITE;
 
     for(int i = 0; i < MAX_TOWERS; i++){
         if(player->towers[i].active){
