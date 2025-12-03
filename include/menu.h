@@ -14,8 +14,8 @@ void UpdateMenu();
 void DrawMenu();
 void CleanupMenu();     // Nouvelle fonction pour libérer les ressources
 MenuState GetCurrentMenuState();
-// J'ai mit ici DrawPixelButton on l'a réutilisera directement dans le jeu
-bool DrawPixelButton(Rectangle bounds, const char* text, int fontSize);
+// Volume général de la musique (0.0f..1.0f)
+extern float sliderMusicVol; // extern pour que la variable soit acccessible dans game.c et pas que ce soit une simple copie
 
 
 #endif

@@ -1,7 +1,8 @@
 #include <raylib.h>
 #include "player.h"
+#include "tower.h"
 #include <stdio.h>
-#include <stdlib.h> // EXIT_SUCCESS / EXIT_FAILURE
+#include <stdlib.h> 
 
 //Initialisation d'un joueur avec ses valeurs de départ
 Player InitPlayer(PlayerID id){
@@ -85,8 +86,8 @@ bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D textur
 
     int cost = GetTowerCost(type);
 
-    //vérifier sle joueur a assez d'or
-    if(SpendGold(player, cost) != EXIT_SUCCESS){
+    //vérifier si le joueur a assez d'or (SpendGold retourne bool)
+    if (!SpendGold(player, cost)){
         return false;
     }
 
@@ -121,7 +122,7 @@ void DrawPlayerTowers(Player* player){
     if(!player->isAlive) return;
 
     //Couleur selon le joueur (bleu pour P1, Rouge pour P2)
-    Color playerColor = (player->id == PLAYER_1) ? BLUE : RED;
+    Color playerColor = (player->id == PLAYER_1) ? WHITE : WHITE;
 
     for(int i = 0; i < MAX_TOWERS; i++){
         if(player->towers[i].active){

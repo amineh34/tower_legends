@@ -11,7 +11,7 @@ static Music menuMusic; // Musique du menu
 static bool musicLoaded = false;
 
 // Variable pour les sliders du son et de la musique
-static float sliderMusicVol = 0.2f;
+float sliderMusicVol = 0.2f; // varaible global qui sera partager avec game.c
 static float sliderSoundVol = 0.6f;
 
 // Textures
