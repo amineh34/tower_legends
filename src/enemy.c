@@ -55,8 +55,8 @@ Enemy *enemies;
 static int waveSpawning = true;
 static int enemy_vivant = 0;
 
-static int FindFreeSlot(void);           // délcaration des fonctions ici pour eviter une erreur d'utilisation de fonction non declarer puis implementer à la fin du code
-static void Enemy_Move(float dt);       // délcaration des fonctions ici pour eviter une erreur d'utilisation de fonction non declarer puis implementer à la fin du code
+static int FindFreeSlot(void); // délcaration des fonctions ici pour eviter une erreur d'utilisation de fonction non declarer puis implementer à la fin du code
+static void Enemy_Move(float dt); // délcaration des fonctions ici pour eviter une erreur d'utilisation de fonction non declarer puis implementer à la fin du code
 
 static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->id = nextEnemyId++;
