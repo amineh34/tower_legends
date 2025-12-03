@@ -22,7 +22,8 @@ static bool iconJ1Loaded = false;
 static Texture2D iconJ2Texture; // icone joueur 2 (Roi)
 static bool iconJ2Loaded = false;
 //textures pour les tours
-static Texture2D towerKingTexture;
+static Texture2D towerKingTextureP1;
+static Texture2D towerKingTextureP2;
 static bool towerKingTextureLoaded = false;
 
 // creation des variables des joueurs
@@ -51,8 +52,9 @@ void InitGame(void) {
         InitManager(); // only once
 
         //charger les textures des tours + verifier le chargement
-        towerKingTexture = LoadTexture("assets/V1/batiment/blue/Castle.png");
-        towerKingTextureLoaded = (towerKingTexture.id > 0);
+        towerKingTextureP1 = LoadTexture("assets/V1/batiment/blue/Tower.png");
+        towerKingTextureP2 = LoadTexture("assets/V1/batiment/red/Tower.png");
+        towerKingTextureLoaded = (towerKingTextureP1.id > 0 && towerKingTextureP2.id > 0);
         if (towerKingTextureLoaded) {
             TraceLog(LOG_INFO, "Texture tour du ROI chargee !");
         } else {
@@ -66,11 +68,11 @@ void InitGame(void) {
 
             // placer les tours du ROI pour chaque joueur au début de la partie
             //On positionne les tours de Roi et les joueurs les achetes
-            Vector2 kingPositionP1 = {100, 400};
-            BuyTower(&player1, TOWER_KING, kingPositionP1, towerKingTexture);
+            Vector2 kingPositionP1 = {60, 350};
+            BuyTower(&player1, TOWER_KING, kingPositionP1, towerKingTextureP1);
 
-            Vector2 kingPositionP2 = {1100, 400};
-            BuyTower(&player2, TOWER_KING, kingPositionP2, towerKingTexture);
+            Vector2 kingPositionP2 = {1220, 350};
+            BuyTower(&player2, TOWER_KING, kingPositionP2, towerKingTextureP2);
 
             //Enemy_SetPlayer(&player1);
 
