@@ -33,8 +33,8 @@ void UpdateGameOver(){
         gameState= STATE_MENU;
         return;
     }
-    //si on appuye sur Q on quitte le jeu
-    if (IsKeyPressed(KEY_Q)){
+    //si on appuye sur X on quitte le jeu
+    if (IsKeyPressed(KEY_X)){
         CloseWindow();
     }
 }
