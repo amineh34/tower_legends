@@ -2,6 +2,7 @@
 #include "game.h"
 #include "start.h"
 #include "enemy.h"
+#include "gameover.h"
 
 #define RAYGUI_IMPLEMENTATION
 #include "../raygui.h"
@@ -11,10 +12,6 @@
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 800
 
-typedef enum {
-    STATE_MENU,
-    STATE_GAME
-} GameState;
 
 GameState gameState = STATE_MENU;
 void StartGame(void) {
@@ -56,6 +53,10 @@ int main() {
         UpdateGame();
         DrawGame();
         Enemy_Draw();
+    }
+    else if (gameState == STATE_GAME_OVER) {
+        UpdateGameOver();
+        DrawGameOver();
     }
 
 
