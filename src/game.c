@@ -4,6 +4,8 @@
 #include "player.h"
 #include "tower.h"
 #include "menu.h"
+#include "gameover.h" 
+#include "start.h"
 
 static bool gameInitialized = false;
 static Music gameMusic; // musique du jeu
@@ -136,6 +138,17 @@ void UpdateGame(void) {
             // TODO: Afficher écran de victoire
         }
     }
+    // On récupère les deux joueurs
+    Player* p1 = GetPlayer1();
+    Player* p2 = GetPlayer2();
+    //si l'un perds la partie se términe
+    if (!p1->isAlive  || !p2->isAlive){
+        InitGameOver();
+        extern GameState gameState;
+        gameState = STATE_GAME_OVER;
+        return;
+    }
+
 }
 
 void DrawGame(void) {
