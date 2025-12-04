@@ -4,6 +4,8 @@
 #include "player.h"
 #include "tower.h"
 #include "menu.h"
+#include "gameover.h"
+#include "start.h"
 #include "card_system.h"
 
 static bool gameInitialized = false;
