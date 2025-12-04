@@ -4,8 +4,7 @@
 #include "player.h"
 #include "tower.h"
 #include "menu.h"
-#include "gameover.h" 
-#include "start.h"
+#include "card_system.h"
 
 static bool gameInitialized = false;
 static Music gameMusic; // musique du jeu
@@ -32,6 +31,16 @@ static bool towerKingTextureLoaded = false;
 static Player player1;
 static Player player2;
 static bool playersInitialized = false;
+
+// Decks de cartes pour chaque joueur
+static CardDeck deckP1;
+static CardDeck deckP2;
+static Texture2D towerArcherTexture;
+static Texture2D towerCannonTexture;
+static Texture2D WarriorTexture;
+static Texture2D LancerTexture;
+static Texture2D ArcherTexture;
+
 
 
 
@@ -80,6 +89,18 @@ void InitGame(void) {
 
             TraceLog(LOG_INFO,"Joueurs initialises avec systeme d'economie et chateaux!");
         }
+
+        // On initialise les decks de cartes pour chaque joueur et leur textures associées
+        towerArcherTexture = LoadTexture("assets/V1/batiment/blue/ArcherTower.png");
+        towerCannonTexture = LoadTexture("assets/V1/batiment/blue/CannonTower.png");
+        WarriorTexture = LoadTexture("assets/textures/cards/bluewarrior.png");
+        LancerTexture = LoadTexture("assets/textures/cards/bluelancer.png");
+        ArcherTexture = LoadTexture("assets/textures/cards/bluearcher.png");
+        InitCardDeck(&deckP1, (Vector2){20, 680}, 0); // position en bas à gauche
+        LoadCardTextures(&deckP1);
+        InitCardDeck(&deckP2, (Vector2){900, 680}, 1); // position en bas à droite
+        LoadCardTextures(&deckP2);
+
     } 
     else {
         TraceLog(LOG_ERROR, "Impossible de charger la map !");
@@ -127,6 +148,8 @@ void UpdateGame(void) {
         UpdatePlayerTowers(&player2, deltaTime);
         CheckDestroyedTowers(&player1);
         CheckDestroyedTowers(&player2);
+        UpdateCardDeck(&deckP1, &player1);
+        UpdateCardDeck(&deckP2, &player2);
 
         // Vérifier les conditions de victoire
         if (!player1.isAlive) {
@@ -161,6 +184,9 @@ void DrawGame(void) {
             // Dessiner les HUD des joueurs
             DrawPlayerHUD(&player1, (Vector2){100, 30});
             DrawPlayerHUD(&player2, (Vector2){1050, 30});
+            // Dessiner le deck
+            DrawCardDeck(&deckP1, &player1);
+            DrawCardDeck(&deckP2, &player2);
         }
     } else {
         ClearBackground(RED); // fond rouge si map non chargée
@@ -225,6 +251,14 @@ void CleanupGame(void) {
         UnloadTexture(iconJ2Texture);
         iconJ2Loaded = false;
     }
+    UnloadCardTextures(&deckP1);
+    UnloadCardTextures(&deckP2);
+
+    if (towerArcherTexture.id >0) UnloadTexture(towerArcherTexture);
+    if (towerCannonTexture.id > 0) UnloadTexture(towerCannonTexture);
+    if (WarriorTexture.id > 0) UnloadTexture(WarriorTexture) ;
+    if (LancerTexture.id > 0) UnloadTexture(LancerTexture) ;
+    if (ArcherTexture.id > 0) UnloadTexture (ArcherTexture);
     // Libère toutes les ressources du jeu
     TraceLog(LOG_INFO, "Game cleaned up !");
 }
