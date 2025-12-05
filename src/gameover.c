@@ -49,5 +49,5 @@ void DrawGameOver() {
 
     // Instructions de navigation
     DrawText("Appuie sur ENTER pour revenir au menu", 280, 500, 30, WHITE);
-    DrawText("Appuie sur Q pour quitter", 430, 550, 30, WHITE);
+    DrawText("Appuie sur X pour quitter", 430, 550, 30, WHITE);
 }
