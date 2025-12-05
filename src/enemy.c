@@ -77,8 +77,8 @@ Enemy *enemies;
 static int waveSpawning = true;
 static int enemy_vivant = 0;
 
-static int FindFreeSlot(void);           // délcaration des fonctions ici pour eviter une erreur d'utilisation de fonction non declarer puis implementer à la fin du code
-static void Enemy_Move(float dt);       // délcaration des fonctions ici pour eviter une erreur d'utilisation de fonction non declarer puis implementer à la fin du code
+static int FindFreeSlot(void); // délcaration des fonctions ici pour eviter une erreur d'utilisation de fonction non declarer puis implementer à la fin du code
+static void Enemy_Move(float dt); // délcaration des fonctions ici pour eviter une erreur d'utilisation de fonction non declarer puis implementer à la fin du code
 
 static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->id = nextEnemyId++;
@@ -89,7 +89,7 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->spawnPosition = pos;
     e->hp = 100.0f;
     e->maxHp = 100.0f;
-    e->damage = 100;
+    e->damage = 0; // j'ai retiré les degats pendant que je mettais en place le systeme de carte
     e->speed = 1;
     e->attackCooldown = 1;
     e->lastAttack = 0;
