@@ -1,6 +1,6 @@
 #include <raylib.h>
 #include "game.h"
-#include "enemy.h"
+#include "wave.h"
 #include "player.h"
 #include "tower.h"
 #include "menu.h"
@@ -62,7 +62,7 @@ void InitGame(void) {
     }
     if (mapLoaded) {
         TraceLog(LOG_INFO, "Map chargee !");
-        InitManager(); // only once
+        InitWave(); // only once
 
         //charger les textures des tours + verifier le chargement
         towerKingTextureP1 = LoadTexture("assets/V1/batiment/blue/Tower.png");
@@ -136,7 +136,7 @@ void InitGame(void) {
 
 void UpdateGame(void) {
     // ... other game logic ...
-    Enemy_Update();
+    Wave_Update();
 
     if (musicLoaded){
         SetMusicVolume(gameMusic, sliderMusicVol);

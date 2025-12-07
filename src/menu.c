@@ -3,7 +3,7 @@
 #include "menu.h"
 #include "game.h"
 #include "start.h"
-#include "enemy.h"
+#include "wave.h"
 #include <stddef.h> //pour le NULL
 
 static MenuState currentState = MENU_MAIN;

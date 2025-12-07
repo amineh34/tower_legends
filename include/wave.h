@@ -6,19 +6,18 @@
 
 typedef enum EnemyType {
     ENEMY_ORC,
-    ENEMY_ARCHER,
-    ENEMY_ARROW,
+    ENEMY_SLIME,
     ENEMY_TYPE_COUNT
 } EnemyType;
 
 typedef enum EnemyState {
-    ENEMY_IDLE,
-    ENEMY_MOVING,
-    ENEMY_ATTACKING,
-    ENEMY_ATTACKING2,
-    ENEMY_BOOSTING,
+    ENEMY_ATTACK01,
+    ENEMY_ATTACK02,
     ENEMY_DYING,
-    ENEMY_DEAD
+    ENEMY_HURT,
+    ENEMY_IDLE,
+    ENEMY_WALKING,
+    ENEMY_STATE_COUNT
 } EnemyState;
 
 typedef enum {
@@ -44,30 +43,26 @@ typedef struct Enemy {
     float speed;
     float attackCooldown;
     double lastAttack;
-    Vector2 target;
     Texture2D texture;
+    Vector2 target;
     double deathStartTime;
-    int goldValue;
     void* userData;
 } Enemy;
 
 
-extern Texture2D enemyTextures[ENEMY_TYPE_COUNT];
 extern Vector2 spawnTop;
 extern Vector2 spawnBottom;
-extern Vector2 attackTargetLeft; 
-extern Vector2 attackTargetRight;  
 extern float waveIntervalTime;              
 
-bool InitManager();
+void InitWave();
 void SpawnOne(EnemyType type);
-void Enemy_Update(void);
+void Wave_Update(void);
+void UnloadEnemyTextures(void);
 void Enemy_Draw(void);
 Enemy* Enemy_GetById(int id);
 void Enemy_Damage(Enemy* e, float amount);
 void Enemy_Kill(Enemy* e);
 void Enemy_SetTarget(Enemy* e, Tower* target);
-int Enemy_GetGoldValue(EnemyType type);
 void Enemy_SetPlayer(Player* player);
 Rectangle EnemyHitbox(Enemy* e);
 
