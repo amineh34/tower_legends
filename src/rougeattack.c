@@ -1,4 +1,4 @@
-#include "raylib.h"
+/*#include "raylib.h"
 #include <math.h>
 
 #define ATTACK_RANGE 50
@@ -143,4 +143,4 @@ int main(void) {
     UnloadTexture(warriorAttack);
     CloseWindow(); //fermeture de la fenetre 
     return 0;
-}
+}*/
