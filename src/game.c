@@ -43,7 +43,8 @@ static Texture2D WarriorTexture;
 static Texture2D LancerTexture;
 static Texture2D ArcherTexture;
 
-
+static Texture2D coinTexture;
+static bool coinLoaded = false;
 
 
 
@@ -106,6 +107,14 @@ void InitGame(void) {
     } 
     else {
         TraceLog(LOG_ERROR, "Impossible de charger la map !");
+    }
+    // image coin
+    coinTexture = LoadTexture("assets/textures/coin.png");
+    coinLoaded = (coinTexture.id > 0);
+    if (coinLoaded) {
+        TraceLog(LOG_INFO, "Coin chargee !");
+    } else {
+        TraceLog(LOG_ERROR, "Impossible de charger le coin !");
     }
     // icon des joueurs
     iconTexture = LoadTexture("assets/textures/icon.png");
@@ -194,7 +203,24 @@ void DrawGame(void) {
         ClearBackground(RED); // fond rouge si map non chargée
         DrawText("ERREUR: map non chargee !", 100, 100, 30, BLACK);
     }
-
+    if (coinLoaded) {
+        DrawTexturePro(
+            coinTexture,
+            (Rectangle){0, 0, coinTexture.width, coinTexture.height},
+            (Rectangle){1045, 55, coinTexture.width * 2, coinTexture.height * 2}, 
+            (Vector2){0, 0}, 
+            0.0f, 
+            WHITE
+        );
+        DrawTexturePro(
+            coinTexture,
+            (Rectangle){0, 0, coinTexture.width, coinTexture.height},
+            (Rectangle){95, 55, coinTexture.width * 2, coinTexture.height * 2}, 
+            (Vector2){0, 0}, 
+            0.0f, 
+            WHITE
+        );
+    }
 
     if (iconLoaded) {
         DrawTexturePro(
@@ -240,6 +266,10 @@ void CleanupGame(void) {
      if (mapLoaded) {
         UnloadTexture(mapTexture);
         mapLoaded = false;
+    }
+    if (coinLoaded) {
+        UnloadTexture(coinTexture);
+        coinLoaded = false;
     }
     if (iconLoaded) {
         UnloadTexture(iconTexture);

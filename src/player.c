@@ -140,8 +140,8 @@ void DrawPlayerHUD(Player* player, Vector2 position){
     }
 
     //Afficher l'or
-    DrawText(TextFormat("Or: %d", player->gold),    
-    position.x, position.y, 25, GOLD);
+    DrawText(TextFormat("    : %d", player->gold),    
+    position.x, position.y + 30, 25, GOLD);
 
     //Afficher les vies
     Color livesColor = GREEN;
@@ -153,7 +153,7 @@ void DrawPlayerHUD(Player* player, Vector2 position){
     }
 
     DrawText(TextFormat("Vies: %d", player->lives),
-    position.x, position.y + 30, 25, livesColor);
+    position.x, position.y, 25, livesColor);
 
     //Afficher le nombre de tours
     DrawText(TextFormat("Tours: %d/%d", player->towerCount, MAX_TOWERS),
