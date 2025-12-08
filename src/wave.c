@@ -51,16 +51,15 @@ Vector2 spawnPoints[2] = {
 
 
 static int waveIndex = 0;
-static int waveSpawning = true;
+static int waveSpawning = false;
 
 static int enemyCapacity = 20;
-static int enemiesPerWave = 30;
+static int enemiesPerWave = 5;
 static int spawnedThisWave = 0;
 static int enemy_vivant = 0;
 
 static int nextEnemyId = 1;
 
-float timer = 0.0f;
 float waveInterval = 10.0f;
 static float spawnIntervalBetween = 1.0f;
 static float spawnTimer = 0.0f;
@@ -162,10 +161,8 @@ void Enemy_Kill(Enemy* e) {
     if (!e || !e->alive) return;
 
     e->state = ENEMY_DYING;
+    e->texture = enemyTextures[e->type][ENEMY_DYING];
     enemy_vivant--;
-    if (e->deathStartTime == 0) {
-        e->deathStartTime = GetTime();
-    }
 }
 
 static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
@@ -179,11 +176,10 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->maxHp = 100.0f;
     e->damage = 0;
     e->speed = 1;
-    e->attackCooldown = 1;
-    e->lastAttack = 0;
     e->texture = enemyTextures[t][ENEMY_WALKING];
     e->userData = NULL;
     e->deathStartTime = 0;
+    e->timer = 0.0f;
 }
 
 void InitWave() {
@@ -215,11 +211,11 @@ void SpawnOne(EnemyType type) {
 
 void Wave_Update() {
     if (!enemies) return;
-    
     float dt = GetFrameTime();
-
-    if (enemy_vivant == 0 && spawnedThisWave > 0) {
+    if (enemy_vivant == 0 && !waveSpawning) {
+        printf("Wave %d completed!\n", waveIndex);
         waveIndex++;
+        enemiesPerWave += 2; // Augmente le nombre d'ennemis par vague
         waveSpawning = true;
         spawnedThisWave = 0;
     }
@@ -236,11 +232,13 @@ void Wave_Update() {
         if (spawnedThisWave >= enemiesPerWave || spawnedThisWave >= enemyCapacity) {
             spawnedThisWave = 0;
             waveSpawning = false;
+            printf("All enemies for wave %d spawned.\n", waveIndex);
         }
     }
 
     for (int i = 0; i < enemyCapacity; ++i) {
         Enemy* e = &enemies[i];
+        if(!enemies)continue;
         Enemy_Update(e);
     }
 }
@@ -251,10 +249,13 @@ void Enemy_Update(Enemy *e){
             Enemy_Move(e);
             break;
         case ENEMY_ATTACK01:
+            Enemyattack(e);
             break;
         case ENEMY_ATTACK02:
+            Enemyattack(e);
             break;
         case ENEMY_DYING:
+            EnemyDie(e);
             break;
         case ENEMY_HURT:
             break;
@@ -267,14 +268,13 @@ void Enemy_Update(Enemy *e){
 
 void Enemy_Draw(void) {
     if (!enemies)return;
-    timer += GetFrameTime()*5.0f;
 
     for (int i = 0; i < enemyCapacity; ++i) {
-
         Enemy* e = &enemies[i];
+        e->timer += GetFrameTime()*5;
         if (e->alive){
             int dim = enemyTypeTextureSquareDimentions[e->type];
-            int frameIndex = ((int)timer) % enemyTypeFramesPerState[e->type][e->state];
+            int frameIndex = ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state];
             Rectangle source = (Rectangle){ frameIndex * dim, e->state * dim, dim, dim };
             Rectangle dest = (Rectangle){ e->position.x, e->position.y, 100*2, 100*2 };
             if (e->target.x < e->position.x) source.width = -source.width;
@@ -300,8 +300,7 @@ void Enemy_Move(Enemy *e) {
         dir.y /= dist;
     } else {
         // La cible est déjà atteinte ou très proche
-        e->state = ENEMY_ATTACK02;
-        e->texture = enemyTextures[e->type][ENEMY_ATTACK02];
+        Enemy_Kill(e);
         printf("Enemy %d reached target.\n", e->id); 
         return;
     }
@@ -314,19 +313,10 @@ void Enemy_Move(Enemy *e) {
     e->position.x += dir.x * distanceToMove;
     e->position.y += dir.y * distanceToMove;
 
-    // --- Gestion des Collisions ---
     Rectangle hitbox = EnemyHitbox(e);
 
-    // 1. Vérifier collisions avec obstacles (Logique inchangée : retour à l'ancienne position)
-    for (int i = 0; i < obstacleCount; i++) {
-        if (CheckCollisionRecs(hitbox, obstacles[i])) {
-            e->position = oldPos;
-            return;
-        }
-    }
-
-    // 2. Vérifier collisions avec les autres ennemis (Séparation)
-    float separationForce = 2.0f; // Facteur pour la force de séparation
+    // Vérifier collisions avec les autres ennemis 
+    float separationForce = 1.0f; // Facteur pour la force de séparation
     float minSeparationDistSq = 50.0f * 50.0f; // Distance de séparation (ajuster au besoin)
 
     for (int i = 0; i < enemyCapacity; i++) {
@@ -358,6 +348,24 @@ void Enemy_Move(Enemy *e) {
             // Mettre à jour la hitbox après séparation (optionnel, mais recommandé)
             hitbox = EnemyHitbox(e);
         }
+    }
+}
+
+Enemyattack(Enemy *e){
+    Vector2 dir = { e->target.x - e->position.x, e->target.y - e->position.y };
+    float distSq = dir.x * dir.x + dir.y * dir.y;
+    float dist = sqrtf(distSq);
+
+    if(dist > 60.0f){
+        e->state = ENEMY_WALKING;
+        e->texture = enemyTextures[e->type][ENEMY_WALKING];
+    }
+}
+
+EnemyDie(Enemy *e){
+    if ((int)(e->timer-e->deathStartTime) % enemyTypeFramesPerState[e->type][e->state] == enemyTypeFramesPerState[e->type][e->state]-1){
+        e->alive = false;
+        e->deathStartTime = 0;
     }
 }
 

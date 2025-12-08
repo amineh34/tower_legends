@@ -41,12 +41,11 @@ typedef struct Enemy {
     float maxHp;
     int damage;
     float speed;
-    float attackCooldown;
-    double lastAttack;
     Texture2D texture;
     Vector2 target;
     double deathStartTime;
     void* userData;
+    float timer;
 } Enemy;
 
 
@@ -65,5 +64,6 @@ void Enemy_Kill(Enemy* e);
 void Enemy_SetTarget(Enemy* e, Tower* target);
 void Enemy_SetPlayer(Player* player);
 Rectangle EnemyHitbox(Enemy* e);
+void UnloadEnemyTextures(void);
 
 
