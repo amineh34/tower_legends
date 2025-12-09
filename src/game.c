@@ -46,6 +46,9 @@ static Texture2D ArcherTexture;
 static Texture2D coinTexture;
 static bool coinLoaded = false;
 
+static Texture2D hurtTexture;
+static bool hurtLoaded = false;
+
 
 
 void InitGame(void) {
@@ -115,6 +118,14 @@ void InitGame(void) {
         TraceLog(LOG_INFO, "Coin chargee !");
     } else {
         TraceLog(LOG_ERROR, "Impossible de charger le coin !");
+    }
+    // image hurt
+    hurtTexture = LoadTexture("assets/textures/Health.png");
+    hurtLoaded = (hurtTexture.id > 0);
+    if (hurtLoaded) {
+        TraceLog(LOG_INFO, "Hurt chargee !");
+    } else {
+        TraceLog(LOG_ERROR, "Impossible de charger le Hurt !");
     }
     // icon des joueurs
     iconTexture = LoadTexture("assets/textures/icon.png");
@@ -222,6 +233,25 @@ void DrawGame(void) {
         );
     }
 
+    if (hurtLoaded) {
+        DrawTexturePro(
+            hurtTexture,
+            (Rectangle){0, 0, hurtTexture.width, hurtTexture.height},
+            (Rectangle){1040, 15, hurtTexture.width * 1.5, hurtTexture.height * 1.5}, 
+            (Vector2){0, 0}, 
+            0.0f, 
+            WHITE
+        );
+        DrawTexturePro(
+            hurtTexture,
+            (Rectangle){0, 0, hurtTexture.width, hurtTexture.height},
+            (Rectangle){90, 15, hurtTexture.width * 1.5, hurtTexture.height * 1.5}, 
+            (Vector2){0, 0}, 
+            0.0f, 
+            WHITE
+        );
+    }
+
     if (iconLoaded) {
         DrawTexturePro(
             iconTexture,
@@ -270,6 +300,10 @@ void CleanupGame(void) {
     if (coinLoaded) {
         UnloadTexture(coinTexture);
         coinLoaded = false;
+    }
+    if (hurtLoaded) {
+        UnloadTexture(hurtTexture);
+        hurtLoaded = false;
     }
     if (iconLoaded) {
         UnloadTexture(iconTexture);
