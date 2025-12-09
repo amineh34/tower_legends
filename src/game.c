@@ -46,8 +46,8 @@ static Texture2D ArcherTexture;
 static Texture2D coinTexture;
 static bool coinLoaded = false;
 
-static Texture2D hurtTexture;
-static bool hurtLoaded = false;
+static Texture2D heartTexture;
+static bool heartLoaded = false;
 
 
 
@@ -119,13 +119,13 @@ void InitGame(void) {
     } else {
         TraceLog(LOG_ERROR, "Impossible de charger le coin !");
     }
-    // image hurt
-    hurtTexture = LoadTexture("assets/textures/Health.png");
-    hurtLoaded = (hurtTexture.id > 0);
-    if (hurtLoaded) {
-        TraceLog(LOG_INFO, "Hurt chargee !");
+    // image heart
+    heartTexture = LoadTexture("assets/textures/Health.png");
+    heartLoaded = (heartTexture.id > 0);
+    if (heartLoaded) {
+        TraceLog(LOG_INFO, "Heart chargee !");
     } else {
-        TraceLog(LOG_ERROR, "Impossible de charger le Hurt !");
+        TraceLog(LOG_ERROR, "Impossible de charger le Heart !");
     }
     // icon des joueurs
     iconTexture = LoadTexture("assets/textures/icon.png");
@@ -233,19 +233,19 @@ void DrawGame(void) {
         );
     }
 
-    if (hurtLoaded) {
+    if (heartLoaded) {
         DrawTexturePro(
-            hurtTexture,
-            (Rectangle){0, 0, hurtTexture.width, hurtTexture.height},
-            (Rectangle){1040, 15, hurtTexture.width * 1.5, hurtTexture.height * 1.5}, 
+            heartTexture,
+            (Rectangle){0, 0, heartTexture.width, heartTexture.height},
+            (Rectangle){1040, 15, heartTexture.width * 1.5, heartTexture.height * 1.5}, 
             (Vector2){0, 0}, 
             0.0f, 
             WHITE
         );
         DrawTexturePro(
-            hurtTexture,
-            (Rectangle){0, 0, hurtTexture.width, hurtTexture.height},
-            (Rectangle){90, 15, hurtTexture.width * 1.5, hurtTexture.height * 1.5}, 
+            heartTexture,
+            (Rectangle){0, 0, heartTexture.width, heartTexture.height},
+            (Rectangle){90, 15, heartTexture.width * 1.5, heartTexture.height * 1.5}, 
             (Vector2){0, 0}, 
             0.0f, 
             WHITE
@@ -301,9 +301,9 @@ void CleanupGame(void) {
         UnloadTexture(coinTexture);
         coinLoaded = false;
     }
-    if (hurtLoaded) {
-        UnloadTexture(hurtTexture);
-        hurtLoaded = false;
+    if (heartLoaded) {
+        UnloadTexture(heartTexture);
+        heartLoaded = false;
     }
     if (iconLoaded) {
         UnloadTexture(iconTexture);
