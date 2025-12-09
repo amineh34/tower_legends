@@ -1,7 +1,7 @@
 #include "raylib.h"
 #include "game.h"
 #include "start.h"
-#include "enemy.h"
+#include "wave.h"
 #include "gameover.h"
 
 #define RAYGUI_IMPLEMENTATION
