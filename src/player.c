@@ -152,7 +152,7 @@ void DrawPlayerHUD(Player* player, Vector2 position){
         livesColor = ORANGE;
     }
 
-    DrawText(TextFormat("Vies: %d", player->lives),
+    DrawText(TextFormat("    : %d", player->lives),
     position.x, position.y, 25, livesColor);
 
     //Afficher le nombre de tours
