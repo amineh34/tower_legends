@@ -145,10 +145,10 @@ void DrawPlayerHUD(Player* player, Vector2 position){
 
     //Afficher les vies
     Color livesColor = GREEN;
-    if(player->lives <= 5){
+    if(player->lives <= 50){
         livesColor = RED;
     }
-    else if(player->lives <= 10){
+    else if(player->lives <= 200){
         livesColor = ORANGE;
     }
 
