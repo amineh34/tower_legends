@@ -7,6 +7,7 @@
 typedef enum EnemyType {
     ENEMY_ORC,
     ENEMY_SLIME,
+    ENEMY_GHOST,
     ENEMY_TYPE_COUNT
 } EnemyType;
 

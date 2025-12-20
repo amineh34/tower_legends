@@ -8,14 +8,16 @@
 #include <float.h>
 #include <stdio.h>
 
-const int enemyTypeFramesPerState[2][6]= {
+const int enemyTypeFramesPerState[3][6]= {
     { 6,6,4,4,6,8 }, // Orc
-    { 8,8,10,4,6,8}  // Slime
+    { 8,8,10,4,6,8},  // Slime
+    { 2,2,4,1,2,2} // Ghost
 };
 
-const int enemyTypeTextureSquareDimentions[2] ={
+const int enemyTypeTextureSquareDimentions[3] ={
     100, // Orc
-    96 // Slime
+    96, // Slime
+    256 //ghost
 };
 
 
@@ -36,6 +38,14 @@ static const char *enemyTexturePaths[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT] = {
         "assets/V1/ennemies/Slime/Monster_Slime_Hurt-Sheet.png",
         "assets/V1/ennemies/Slime/Monster_Slime_Idle-Sheet.png",
         "assets/V1/ennemies/Slime/Monster_Slime_Walk-Sheet.png"
+    },
+    {
+        "assets/V1/ennemies/Ghost/ghost_attack.png",
+        "assets/V1/ennemies/Ghost/ghost_attack.png",
+        "assets/V1/ennemies/Ghost/ghost_dying.png",
+        "assets/V1/ennemies/Ghost/ghost_hurt.png",
+        "assets/V1/ennemies/Ghost/ghost_idle.png",
+        "assets/V1/ennemies/Ghost/ghost_moving.png"
     }
 };
 
@@ -53,15 +63,15 @@ Vector2 spawnPoints[2] = {
 static int waveIndex = 0;
 static int waveSpawning = false;
 
-static int enemyCapacity = 20;
-static int enemiesPerWave = 5;
+static int enemyCapacity = 2000;
+static int enemiesPerWave = 500;
 static int spawnedThisWave = 0;
 static int enemy_vivant = 0;
 
 static int nextEnemyId = 1;
 
 float waveInterval = 10.0f;
-static float spawnIntervalBetween = 1.0f;
+static float spawnIntervalBetween = 0.0f;
 static float spawnTimer = 0.0f;
 
 Enemy *enemies;
@@ -232,7 +242,6 @@ void Wave_Update() {
         if (spawnedThisWave >= enemiesPerWave || spawnedThisWave >= enemyCapacity) {
             spawnedThisWave = 0;
             waveSpawning = false;
-            printf("All enemies for wave %d spawned.\n", waveIndex);
         }
     }
 
@@ -300,7 +309,8 @@ void Enemy_Move(Enemy *e) {
         dir.y /= dist;
     } else {
         // La cible est déjà atteinte ou très proche
-        Enemy_Kill(e);
+        e->state = ENEMY_ATTACK01;
+        e->texture = enemyTextures[e->type][ENEMY_ATTACK01];
         printf("Enemy %d reached target.\n", e->id); 
         return;
     }
