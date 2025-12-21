@@ -1,6 +1,6 @@
 #include <raylib.h>
 #include "game.h"
-#include "enemy.h"
+#include "wave.h"
 #include "player.h"
 #include "tower.h"
 #include "menu.h"
@@ -43,7 +43,11 @@ static Texture2D WarriorTexture;
 static Texture2D LancerTexture;
 static Texture2D ArcherTexture;
 
+static Texture2D coinTexture;
+static bool coinLoaded = false;
 
+static Texture2D heartTexture;
+static bool heartLoaded = false;
 
 
 
@@ -62,7 +66,7 @@ void InitGame(void) {
     }
     if (mapLoaded) {
         TraceLog(LOG_INFO, "Map chargee !");
-        InitManager(); // only once
+        InitWave(); // only once
 
         //charger les textures des tours + verifier le chargement
         towerKingTextureP1 = LoadTexture("assets/V1/batiment/blue/Tower.png");
@@ -107,6 +111,22 @@ void InitGame(void) {
     else {
         TraceLog(LOG_ERROR, "Impossible de charger la map !");
     }
+    // image coin
+    coinTexture = LoadTexture("assets/textures/coin.png");
+    coinLoaded = (coinTexture.id > 0);
+    if (coinLoaded) {
+        TraceLog(LOG_INFO, "Coin chargee !");
+    } else {
+        TraceLog(LOG_ERROR, "Impossible de charger le coin !");
+    }
+    // image heart
+    heartTexture = LoadTexture("assets/textures/Health.png");
+    heartLoaded = (heartTexture.id > 0);
+    if (heartLoaded) {
+        TraceLog(LOG_INFO, "Heart chargee !");
+    } else {
+        TraceLog(LOG_ERROR, "Impossible de charger le Heart !");
+    }
     // icon des joueurs
     iconTexture = LoadTexture("assets/textures/icon.png");
     iconLoaded = (iconTexture.id > 0);
@@ -136,7 +156,7 @@ void InitGame(void) {
 
 void UpdateGame(void) {
     // ... other game logic ...
-    Enemy_Update();
+    Wave_Update();
 
     if (musicLoaded){
         SetMusicVolume(gameMusic, sliderMusicVol);
@@ -194,7 +214,43 @@ void DrawGame(void) {
         ClearBackground(RED); // fond rouge si map non chargée
         DrawText("ERREUR: map non chargee !", 100, 100, 30, BLACK);
     }
+    if (coinLoaded) {
+        DrawTexturePro(
+            coinTexture,
+            (Rectangle){0, 0, coinTexture.width, coinTexture.height},
+            (Rectangle){1045, 55, coinTexture.width * 2, coinTexture.height * 2}, 
+            (Vector2){0, 0}, 
+            0.0f, 
+            WHITE
+        );
+        DrawTexturePro(
+            coinTexture,
+            (Rectangle){0, 0, coinTexture.width, coinTexture.height},
+            (Rectangle){95, 55, coinTexture.width * 2, coinTexture.height * 2}, 
+            (Vector2){0, 0}, 
+            0.0f, 
+            WHITE
+        );
+    }
 
+    if (heartLoaded) {
+        DrawTexturePro(
+            heartTexture,
+            (Rectangle){0, 0, heartTexture.width, heartTexture.height},
+            (Rectangle){1040, 15, heartTexture.width * 1.5, heartTexture.height * 1.5}, 
+            (Vector2){0, 0}, 
+            0.0f, 
+            WHITE
+        );
+        DrawTexturePro(
+            heartTexture,
+            (Rectangle){0, 0, heartTexture.width, heartTexture.height},
+            (Rectangle){90, 15, heartTexture.width * 1.5, heartTexture.height * 1.5}, 
+            (Vector2){0, 0}, 
+            0.0f, 
+            WHITE
+        );
+    }
 
     if (iconLoaded) {
         DrawTexturePro(
@@ -240,6 +296,14 @@ void CleanupGame(void) {
      if (mapLoaded) {
         UnloadTexture(mapTexture);
         mapLoaded = false;
+    }
+    if (coinLoaded) {
+        UnloadTexture(coinTexture);
+        coinLoaded = false;
+    }
+    if (heartLoaded) {
+        UnloadTexture(heartTexture);
+        heartLoaded = false;
     }
     if (iconLoaded) {
         UnloadTexture(iconTexture);
