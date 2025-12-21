@@ -65,5 +65,9 @@ void Enemy_SetTarget(Enemy* e, Tower* target);
 void Enemy_SetPlayer(Player* player);
 Rectangle EnemyHitbox(Enemy* e);
 void UnloadEnemyTextures(void);
+void Enemy_Update(Enemy *e);
+void Enemy_Move(Enemy *e);
+void Enemyattack(Enemy *e);  
+void EnemyDie(Enemy *e);
 
 
