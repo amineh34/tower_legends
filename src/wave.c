@@ -8,16 +8,24 @@
 #include <float.h>
 #include <stdio.h>
 
-const int enemyTypeFramesPerState[3][6]= {
+const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
     { 6,6,4,4,6,8 }, // Orc
     { 8,8,10,4,6,8},  // Slime
-    { 2,2,4,1,2,2} // Ghost
+    { 2,2,4,1,2,2}, // Ghost
+    { 3,3,3,3,3,6},
+    { 3,3,3,3,3,6},
+    { 4,4,4,4,4,6},
+    { 4,4,4,4,4,6}
 };
 
-const int enemyTypeTextureSquareDimentions[3] ={
+const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
     100, // Orc
     96, // Slime
-    256 //ghost
+    256, //ghost
+    320,
+    320,
+    192,
+    192
 };
 
 
@@ -46,6 +54,38 @@ static const char *enemyTexturePaths[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT] = {
         "assets/V1/ennemies/Ghost/ghost_hurt.png",
         "assets/V1/ennemies/Ghost/ghost_idle.png",
         "assets/V1/ennemies/Ghost/ghost_moving.png"
+    },
+    {   
+        "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
+        "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
+        "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
+        "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
+        "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
+        "assets/V1/unite/blue/lancer/Lancer_Run.png"
+    },
+    {   
+        "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
+        "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
+        "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
+        "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
+        "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
+        "assets/V1/unite/red/lancer/Lancer_Run.png"
+    },
+    {   
+        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/blue/soldat/Warrior_Run.png"
+    },
+    {   
+        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/red/soldat/Warrior_Run.png"
     }
 };
 
@@ -234,7 +274,7 @@ void Wave_Update() {
 
     if (waveSpawning && spawnTimer >= spawnIntervalBetween) {
         spawnTimer = 0.0f;
-        EnemyType t = (EnemyType)(rand()% ENEMY_TYPE_COUNT);
+        EnemyType t = (EnemyType)(rand()% 3);
 
         SpawnOne(t);
         spawnedThisWave++;
