@@ -47,4 +47,7 @@ Tower* GetKingTower(Player* player);
 //Interface utilisateur
 void DrawPlayerHUD(Player* player, Vector2 position);
 
+Player* GetPlayer1(void);
+Player* GetPlayer2(void);
+
 #endif 

@@ -1,3 +1,4 @@
+/*
 #include "raylib.h"
 #include <math.h>
 
@@ -24,8 +25,8 @@ float CalculateDistance(Vector2 a, Vector2 b) {
     return sqrtf(dx * dx + dy * dy);
 }
 
-
-int main(void) {
+*/
+/*int main(void) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "1 Rouge vs 1 Bleu");
     
     
@@ -144,3 +145,4 @@ int main(void) {
     CloseWindow(); //fermeture de la fenetre 
     return 0;
 }
+*/

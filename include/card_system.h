@@ -39,6 +39,7 @@ typedef struct {
     bool selected; // si la carte est selectionnée
     Rectangle bounds; // zone cliquable de la carte
     Texture2D texture; // texture de la carte
+    Texture2D assetTexture; //image de la tour sur la mappe
     Color tint; // couleur de la carte
 } Card;
 

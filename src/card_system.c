@@ -1,7 +1,28 @@
 #include "card_system.h"
 #include <stdio.h>
+#include "tower.h"
+#include "raylib.h"
+#include "raymath.h"
 
-// les données des cartes ils vont être similiare à celle de towerStatsBase
+// Prototypes pour fonctions internes utilisées dans ce fichier
+void UpdateTowerSpotSelection(CardDeck* deck);
+bool TryPlaceTowerFromCard(CardDeck* deck, Player* player, Texture2D towerTexture);
+void DrawTowerPlacementIndicator(CardDeck* deck);
+
+// Positions fixes pour les tours de chaque joueur
+static Vector2 player1TowerSpots[6] = {
+    {150, 300}, {150, 400}, 
+    {250, 300}, {250, 400},
+    {350, 300}, {350, 400} 
+};
+static Vector2 player2TowerSpots[6] = {
+    {1030, 300}, {1030, 400}, 
+    {1130, 300}, {1130, 400},
+    {1230, 300}, {1230, 400} 
+};
+
+// Index de la position sélectionnée pour chaque joueur
+static int selectedTowerSpotIndex[2] = {0, 0}; // 0 = joueur1, 1 = joueur2
 
 static const struct {
     const char* name;
@@ -49,7 +70,7 @@ void InitCardDeck(CardDeck* deck, Vector2 position, int playerID) {
     deck->texturesLoaded = false;
     deck->playerID = playerID;
 
-    //largeur et espacement des tours
+    //largeur et espacement des cartes
     float cardWidth = 100;
     float cardHeight = 195;
     float spacing = -25;
@@ -95,25 +116,61 @@ void InitCardDeck(CardDeck* deck, Vector2 position, int playerID) {
 // Charger les textures des cartes en bouclant sur chaque carte
 void LoadCardTextures(CardDeck* deck) {
     for (int i = 0; i < CARD_COUNT; i++) {
+        // 1. Charger l'image de la CARTE (celle du bas, l'interface)
+        // (On garde le chemin défini dans cardData)
         deck->cards[i].texture = LoadTexture(cardData[i].texturePath);
-        if (deck->cards[i].texture.id > 0) {
-            TraceLog(LOG_INFO, "Textures de la carte '%s' chargées !", cardData[i].name);
+
+        // 2. Charger l'image de la TOUR (celle à placer sur le terrain)
+        const char* assetPath = NULL;
+
+        // Si c'est une carte de type TOUR
+        if (deck->cards[i].contentType == CARD_CONTENT_TOWER) {
+            
+            // --- JOUEUR 1 (ROUGE) ---
+            if (deck->playerID == 0) {
+                // On met le chemin rouge pour les deux tours (pour tester)
+                assetPath = "/Users/ismailtaaissat/projet_c/projet_c/assets/V1/batiment/ArcherTower/niv1redtowerarcher.png";
+            }
+            // --- JOUEUR 2 (BLEU) ---
+            else {
+                // On met le chemin bleu pour les deux tours
+                assetPath = "/Users/ismailtaaissat/projet_c/projet_c/assets/V1/batiment/ArcherTower/niv1bluetowerarcher.png";
+            }
+        }
+
+        // Chargement effectif de la texture Asset
+        if (assetPath != NULL) {
+            deck->cards[i].assetTexture = LoadTexture(assetPath);
+            // Petit log pour vérifier que ça charge bien
+            if (deck->cards[i].assetTexture.id > 0) {
+                TraceLog(LOG_INFO, "Asset chargé pour J%d : %s", deck->playerID + 1, assetPath);
+            } else {
+                TraceLog(LOG_ERROR, "ERREUR chargement asset : %s", assetPath);
+            }
         } else {
-            TraceLog(LOG_ERROR, "Impossible de charger la texture de la carte '%s' !", cardData[i].name);
+            deck->cards[i].assetTexture = (Texture2D){0}; // Texture vide pour les unités
         }
     }
     deck->texturesLoaded = true;
 }
+
 
 // Meme idée unload en bouclant sur chaque carte
 void UnloadCardTextures(CardDeck* deck) {
     if (!deck->texturesLoaded) return;
 
     for (int i = 0; i < CARD_COUNT; i++) {
-        if (deck->cards[i].texture.id > 0) {   // verifier en cas ou si la texture est bien chargé
+        // 1. Décharger l'image de la carte (UI)
+        if (deck->cards[i].texture.id > 0) {   
             UnloadTexture(deck->cards[i].texture);
         }
+
+        // 2. Décharger l'image du bâtiment (Asset) <--- C'EST ICI QU'ON AJOUTE
+        if (deck->cards[i].assetTexture.id > 0) {
+            UnloadTexture(deck->cards[i].assetTexture);
+        }
     }
+    
     deck->texturesLoaded = false;
     TraceLog(LOG_INFO, "Textures des cartes déchargées !");
 }
@@ -211,58 +268,92 @@ bool HasCardSelected(CardDeck* deck) {
 
 void UpdateCardDeck(CardDeck* deck, Player* player) {
     if (!player->isAlive) return;
-    
-    // Pour les commandes du Joueur 1
-    if (deck->playerID == 0) {
-        // Déplacement vers la gauche avec la touche Q ou A
-        if (IsKeyPressed(KEY_Q) || IsKeyPressed(KEY_A)) { // Gestion du qwerty ou azerty
-            deck->highlightedCardIndex--;
-            if (deck->highlightedCardIndex < 0) {
-                deck->highlightedCardIndex = CARD_COUNT - 1; // boucle à la fin en revenant à la fin du deck
-            }
-        }
-        // Déplacement vers la droite avec la touche D
-        if (IsKeyPressed(KEY_D)) {
-            deck->highlightedCardIndex++;
-            if (deck->highlightedCardIndex >= CARD_COUNT) {
-                deck->highlightedCardIndex = 0; // boucle au début
-            }
+
+    // --- MODE PLACEMENT (si une carte TOUR est sélectionnée) ---
+    if (HasCardSelected(deck) && deck->cards[deck->selectedCardIndex].contentType == CARD_CONTENT_TOWER) {
+        // Protection anti-crash : s'assurer que l'index est valide
+        if (deck->selectedCardIndex < 0 || deck->selectedCardIndex >= CARD_COUNT) {
+            TraceLog(LOG_ERROR, "UpdateCardDeck: selectedCardIndex invalide = %d", deck->selectedCardIndex);
+            DeselectAllCards(deck);
+            return;
         }
 
-        // Confirmation de la sélection avec la touche espace
+        // On ne laisse que la navigation entre les emplacements (QZSD / flèches)
+        UpdateTowerSpotSelection(deck);
+
+        // Cancel placement : J1 => S, J2 => DOWN (comme tu voulais précédemment)
+        if ((deck->playerID == 0 && IsKeyPressed(KEY_S)) ||
+            (deck->playerID == 1 && IsKeyPressed(KEY_DOWN))) {
+            DeselectAllCards(deck);
+            TraceLog(LOG_INFO, "J%d: Annulation du placement.", deck->playerID + 1);
+            return;
+        }
+
+        // Confirm placement : J1 => SPACE, J2 => ENTER (tu l'avais demandé)
+        if ((deck->playerID == 0 && IsKeyPressed(KEY_SPACE)) ||
+            (deck->playerID == 1 && IsKeyPressed(KEY_ENTER))) {
+
+            // Sécurité : récupérer le pointeur joueur via les getters du game
+            Player* targetPlayer = (deck->playerID == 0) ? GetPlayer1() : GetPlayer2();
+            if (!targetPlayer) {
+                TraceLog(LOG_ERROR, "UpdateCardDeck: GetPlayer%d() returned NULL", deck->playerID + 1);
+                DeselectAllCards(deck);
+                return;
+            }
+
+            // Texture à passer à TryPlaceTowerFromCard
+            Texture2D towerTex = deck->cards[deck->selectedCardIndex].assetTexture;
+            // Tenter le placement
+            bool placed = TryPlaceTowerFromCard(deck, targetPlayer, towerTex);
+            if (placed) {
+                TraceLog(LOG_INFO, "J%d: Tour placée avec succès.", deck->playerID + 1);
+            } else {
+                TraceLog(LOG_INFO, "J%d: Placement échoué (spot occupé ou pas assez d'or).", deck->playerID + 1);
+            }
+
+            return; // on reste en mode placement jusqu'à ce qu'on deselect (TryPlaceTowerFromCard fait DeselectOnSuccess)
+        }
+
+        // Tant qu'on est en mode placement on bloque tout le reste (navigation cartes)
+        return;
+    }
+
+    // --- MODE NAVIGATION/SELECTION (normal) ---
+    // Pour les commandes du Joueur 1
+    if (deck->playerID == 0) {
+        if (IsKeyPressed(KEY_Q) || IsKeyPressed(KEY_A)) {
+            deck->highlightedCardIndex--;
+            if (deck->highlightedCardIndex < 0) deck->highlightedCardIndex = CARD_COUNT - 1;
+        }
+        if (IsKeyPressed(KEY_D)) {
+            deck->highlightedCardIndex++;
+            if (deck->highlightedCardIndex >= CARD_COUNT) deck->highlightedCardIndex = 0;
+        }
+
         if (IsKeyPressed(KEY_SPACE)) {
             ConfirmSelection(deck, player);
         }
 
-        // S pour annuler la selection
         if (IsKeyPressed(KEY_S)) {
             DeselectAllCards(deck);
             TraceLog(LOG_INFO, "J1 a annulé la sélection de la carte.");
         }
     }
-
     // Pour les commandes du Joueur 2
     else if (deck->playerID == 1) {
-        // Déplacement vers la gauche avec la touche flèche gauche
         if (IsKeyPressed(KEY_LEFT)) {
             deck->highlightedCardIndex--;
-            if (deck->highlightedCardIndex < 0) {
-                deck->highlightedCardIndex = CARD_COUNT - 1; // boucle à la fin
-            }
+            if (deck->highlightedCardIndex < 0) deck->highlightedCardIndex = CARD_COUNT - 1;
         }
-        // Déplacement vers la droite avec la touche flèche droite
         if (IsKeyPressed(KEY_RIGHT)) {
             deck->highlightedCardIndex++;
-            if (deck->highlightedCardIndex >= CARD_COUNT) {
-                deck->highlightedCardIndex = 0; // boucle au début
-            }
+            if (deck->highlightedCardIndex >= CARD_COUNT) deck->highlightedCardIndex = 0;
         }
-        // Confirmation de la sélection avec la touche entrée
+
         if (IsKeyPressed(KEY_ENTER)) {
             ConfirmSelection(deck, player);
         }
 
-        // flèche du bas pour annuler la selection
         if (IsKeyPressed(KEY_DOWN)) {
             DeselectAllCards(deck);
             TraceLog(LOG_INFO, "J2 a annulé la sélection de la carte.");
@@ -343,12 +434,139 @@ void DrawCardDeck(CardDeck* deck, Player* player) {
 
     if (HasCardSelected(deck)) {
         DrawText("Carte sélectionnée ! Cliquez pour placer", 
-                 controlsX, deck->position.y - 40, 14, YELLOW);
+        controlsX, deck->position.y - 40, 14, YELLOW);
         DrawText(controls, controlsX, deck->position.y - 22, 12, LIGHTGRAY);
+
+    // Dessiner l’indicateur de placement si c’est une carte de tour ---
+    if (GetSelectedCardContentType(deck) == CARD_CONTENT_TOWER) {
+        DrawTowerPlacementIndicator(deck);  // <-- ici
+    }
     } else if (deck->highlightedCardIndex >= 0) {
         DrawText(controls, controlsX, deck->position.y - 25, 12, WHITE);
     }
 }
 
-// TODO : CODE POUR LE PLACEMENT DES TOURS VIA LES CARTES
-// bool TryPlaceTowerFromCard(CardDeck* deck, Player* player, Vector2 position
+//CODE POUR LE PLACEMENT DES TOURS VIA LES CARTES
+
+
+void UpdateTowerSpotSelection(CardDeck* deck) {
+    // Si aucune carte sélectionnée ou si ce n'est pas une tour, on sort
+    if (!HasCardSelected(deck) || deck->cards[deck->selectedCardIndex].contentType != CARD_CONTENT_TOWER)
+        return;
+    
+    int playerIdx = deck->playerID;
+
+    // --- JOUEUR 1 ---
+    if (playerIdx == 0) { 
+        // Aller à gauche
+        if (IsKeyPressed(KEY_Q)) {
+            selectedTowerSpotIndex[playerIdx]--; 
+            if (selectedTowerSpotIndex[playerIdx] < 0) {
+                selectedTowerSpotIndex[playerIdx] = 5; 
+            }
+        }
+        // Aller à droite
+        if (IsKeyPressed(KEY_D)) {
+            selectedTowerSpotIndex[playerIdx]++;
+            if (selectedTowerSpotIndex[playerIdx] > 5) { 
+                selectedTowerSpotIndex[playerIdx] = 0; 
+            }
+        }
+    } 
+    // --- JOUEUR 2 ---
+    else { 
+        // Aller à gauche
+        if (IsKeyPressed(KEY_LEFT)) {
+            selectedTowerSpotIndex[playerIdx]--;
+            if (selectedTowerSpotIndex[playerIdx] < 0) {
+                selectedTowerSpotIndex[playerIdx] = 5; 
+            }
+        }
+        // Aller à droite
+        if (IsKeyPressed(KEY_RIGHT)) {
+            selectedTowerSpotIndex[playerIdx]++;
+            if (selectedTowerSpotIndex[playerIdx] > 5) { 
+                selectedTowerSpotIndex[playerIdx] = 0; 
+            }
+        }
+    }
+}
+
+// Placement effectif d'une tour via la carte
+bool TryPlaceTowerFromCard(CardDeck* deck, Player* player, Texture2D towerTexture) {
+    if (!deck || !player) return false;
+    if (deck->selectedCardIndex < 0 || deck->selectedCardIndex >= CARD_COUNT) return false;
+
+    Card* card = &deck->cards[deck->selectedCardIndex];
+
+    if (card->contentType != CARD_CONTENT_TOWER) return false;
+
+    // Vérifier si le joueur peut acheter la tour (BuyTower fera aussi SpendGold)
+    if (!CanAffordTower(player, card->towerType)) {
+        TraceLog(LOG_INFO, "J%d: Pas assez d'or pour acheter %s (coût %d)", player->id + 1, card->name, card->cost);
+        return false;
+    }
+
+    int playerIdx = player->id;
+    Vector2* spots = (playerIdx == 0) ? player1TowerSpots : player2TowerSpots;
+    int spotIdx = selectedTowerSpotIndex[playerIdx];
+    if (spotIdx < 0 || spotIdx >= 6) {
+        TraceLog(LOG_WARNING, "TryPlaceTowerFromCard: spotIdx invalide = %d", spotIdx);
+        return false;
+    }
+    Vector2 placementPos = spots[spotIdx];
+
+    // Vérifier si le spot est déjà occupé : parcourir MAX_TOWERS (sécurisé)
+    for (int i = 0; i < MAX_TOWERS; i++) {
+        if (player->towers[i].active) {
+            float d = Vector2Distance(player->towers[i].position, placementPos);
+            if (d < 40.0f) { // seuil raisonnable (40 px)
+                TraceLog(LOG_INFO, "J%d: Spot déjà occupé (distance %.1f) pour '%s'", player->id + 1, d, card->name);
+                return false;
+            }
+        }
+    }
+
+    // Acheter/placer la tour via BuyTower (il déduira l'argent)
+    if (BuyTower(player, card->towerType, placementPos, towerTexture)) {
+        // réussite
+        DeselectAllCards(deck); // désélectionner après placement
+        return true;
+    } else {
+        TraceLog(LOG_INFO, "J%d: BuyTower a échoué pour '%s' (peut-être limite de tours).", player->id + 1, card->name);
+        return false;
+    }
+}
+
+
+void DrawTowerPlacementIndicator(CardDeck* deck) {
+    if (!HasCardSelected(deck)) return;
+
+    Card* card = &deck->cards[deck->selectedCardIndex];
+    if (card->contentType != CARD_CONTENT_TOWER) return;
+
+    int playerIdx = deck->playerID;
+    int idx = selectedTowerSpotIndex[playerIdx];
+
+    // Sécurité pour tes 6 positions
+    if (idx < 0 || idx >= 6) return;
+
+    Vector2* spots = (playerIdx == 0) ? player1TowerSpots : player2TowerSpots;
+    Vector2 pos = spots[idx];
+
+    // Utilise l'image du BÂTIMENT (chargée selon la couleur du joueur)
+    Texture2D towerSprite = card->assetTexture;
+
+    if (towerSprite.id > 0) {
+        // Centrer l'image
+        Vector2 drawPos = { 
+            pos.x - (towerSprite.width / 2.0f), 
+            pos.y - (towerSprite.height / 2.0f) 
+        };
+        
+        // Affiche l'image 
+        DrawTextureV(towerSprite, drawPos, WHITE); 
+    } else {
+        DrawCircleV(pos, 20, RED); // Erreur si image non trouvée
+    }
+}
