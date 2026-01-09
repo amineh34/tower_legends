@@ -70,17 +70,6 @@ void InitCardDeck(CardDeck* deck, Vector2 position, int playerID) {
         if (card->contentType == CARD_CONTENT_TOWER) {
             if (i == 3) card->towerType = TOWER_ARCHER;
             else if (i == 4) card->towerType = TOWER_CANNON;
-        } else if (card->contentType == CARD_CONTENT_UNIT) {
-            if (i == 0) {
-                card->UnitClass = ARCHER;
-                card->unitRole = defendre;
-            } else if (i == 1) {
-                card->UnitClass = WARRIOR;
-                card->unitRole = attaquer;
-            } else if (i == 2) {
-                card->UnitClass = LANCER;
-                card->unitRole = defendre;
-            }
         }
 
         // Position de la carte avec une boucle pour les coller les unes aux autres

@@ -105,7 +105,7 @@ static int waveIndex = 0;
 static int waveSpawning = false;
 
 static int enemyCapacity = 2000;
-static int enemiesPerWave = 500;
+static int enemiesPerWave = 3;
 static int spawnedThisWave = 0;
 static int enemy_vivant = 0;
 
@@ -269,8 +269,8 @@ void SpawnOneUnit(CardType type_card,int couleur , Vector2 pos) {
 
     Enemy* e = &enemies[slot];
     memset(e, 0, sizeof(Enemy));
-
-    EnemyType type = 3 + type_card + couleur;
+    printf("%d",type_card);
+    EnemyType type = 4 + type_card - couleur;
     InitEnemy(e, type, pos);
     SelectTarget(e);
     enemy_vivant++;
