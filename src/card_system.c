@@ -1,6 +1,8 @@
 #include "card_system.h"
 #include <stdio.h>
 
+#include "wave.h"
+
 // les données des cartes ils vont être similiare à celle de towerStatsBase
 
 static const struct {
@@ -161,7 +163,7 @@ void ConfirmSelection(CardDeck* deck, Player* player) {
         }
 
         // Créer l'unité (vous devrez adapter selon votre système)
-        // TODO: Appeler votre système de spawn d'unités
+        SpawnOneUnit(card->type, player->id,spawnPos);
         // SpawnUnit(player, card->unitClass, card->unitRole, spawnPos);
 
         // Déduire l'argent

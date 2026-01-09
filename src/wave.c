@@ -1,5 +1,6 @@
 #include "wave.h"
 #include "game.h"
+#include "card_system.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -255,6 +256,22 @@ void SpawnOne(EnemyType type) {
     
     Vector2 spawnPos = spawnPoints[rand() % 2];
     InitEnemy(e, type, spawnPos);
+    SelectTarget(e);
+    enemy_vivant++;
+}
+
+void SpawnOneUnit(CardType type_card,int couleur , Vector2 pos) {
+    if (!enemies) return;
+    if (spawnedThisWave >= enemyCapacity) return;
+
+    int slot = FindFreeSlot();
+    if (slot < 0) return;
+
+    Enemy* e = &enemies[slot];
+    memset(e, 0, sizeof(Enemy));
+
+    EnemyType type = 3 + type_card + couleur;
+    InitEnemy(e, type, pos);
     SelectTarget(e);
     enemy_vivant++;
 }
