@@ -126,7 +126,7 @@ void DrawTowerHealthBar(Tower* tower) {
     float barWidth = 60;
     float barHeight = 8;
     float barX = tower->position.x - barWidth/2;
-    float barY = tower ->position.y - 50; //on se place 50px au dessus de la tour
+    float barY = tower ->position.y - 130; //on se place 130px au dessus de la tour
 
     DrawRectangle(barX, barY, barWidth, barHeight, DARKGRAY); // fond gris pour la barre de vie non remplit pour le moment
 
