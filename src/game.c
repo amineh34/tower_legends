@@ -49,6 +49,12 @@ static bool coinLoaded = false;
 static Texture2D heartTexture;
 static bool heartLoaded = false;
 
+static Texture2D RoiBleuTexture;
+static bool RoiBleuLoaded = false;
+
+static Texture2D RoiRougeTexture;
+static bool RoiRougeLoaded = false;
+
 
 
 void InitGame(void) {
@@ -151,6 +157,24 @@ void InitGame(void) {
         TraceLog(LOG_INFO, "Icone joueur 2 chargee !");
     } else {
         TraceLog(LOG_ERROR, "Impossible de charger l'icone joueur 2 !");
+    }
+
+    // image roi bleu
+    RoiBleuTexture = LoadTexture("assets/textures/roibleu.png");
+    RoiBleuLoaded = (RoiBleuTexture.id > 0);
+    if (RoiBleuLoaded) {
+        TraceLog(LOG_INFO, "roi bleu chargee !");
+    } else {
+        TraceLog(LOG_ERROR, "Impossible de charger le roi bleu !");
+    }
+
+    // image roi rouge
+    RoiRougeTexture = LoadTexture("assets/textures/roirouge.png");
+    RoiRougeLoaded = (RoiRougeTexture.id > 0);
+    if (RoiRougeLoaded) {
+        TraceLog(LOG_INFO, "roi rouge chargee !");
+    } else {
+        TraceLog(LOG_ERROR, "Impossible de charger le roi rouge !");
     }
 }
 
@@ -290,6 +314,26 @@ void DrawGame(void) {
             WHITE
         );
     }
+    if (RoiBleuLoaded) {
+        DrawTexturePro(
+            RoiBleuTexture,
+            (Rectangle){0, 0, RoiBleuTexture.width, RoiBleuTexture.height},
+            (Rectangle){0, 220, RoiBleuTexture.width * 0.15, RoiBleuTexture.height * 0.15 }, // redimensionner de 20%
+            (Vector2){0, 0}, 
+            0.0f, 
+            WHITE
+        );
+    }
+    if (RoiRougeLoaded) {
+        DrawTexturePro(
+            RoiRougeTexture,
+            (Rectangle){0, 0, RoiRougeTexture.width, RoiRougeTexture.height},
+            (Rectangle){1160, 220, RoiRougeTexture.width * 0.15, RoiRougeTexture.height * 0.15 }, // redimensionner de 20%
+            (Vector2){0, 0}, 
+            0.0f, 
+            WHITE
+        );
+    }
 }
 
 void CleanupGame(void) {
@@ -316,6 +360,14 @@ void CleanupGame(void) {
     if (iconJ2Loaded) {
         UnloadTexture(iconJ2Texture);
         iconJ2Loaded = false;
+    }
+    if (RoiBleuLoaded) {
+        UnloadTexture(RoiBleuTexture);
+        RoiBleuLoaded = false;
+    }
+    if (RoiRougeLoaded) {
+        UnloadTexture(RoiRougeTexture);
+        RoiRougeLoaded = false;
     }
     UnloadCardTextures(&deckP1);
     UnloadCardTextures(&deckP2);
