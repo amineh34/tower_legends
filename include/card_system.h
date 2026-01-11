@@ -3,7 +3,6 @@
 
 #include "raylib.h"
 #include "tower.h"
-#include "unit.h"
 #include "player.h"
 #include <stdbool.h>
 
@@ -19,9 +18,9 @@ typedef enum {
 // Les differentes cartes
 typedef enum {
     CARD_NONE = -1,
-    CARD_ARCHER,
-    CARD_WARRIOR,
     CARD_LANCER,
+    CARD_SOLDIER,
+    CARD_ARCHER,
     CARD_TOUR_ARCHER,
     CARD_TOUR_CANNON,
     CARD_COUNT // nombre de carte achetable
@@ -32,8 +31,6 @@ typedef struct {
     CardType type; // qu'elle est la carte
     CardContentType contentType; //type de la carte
     TowerType towerType; // type de tour si c'est une carte de tour
-    UnitClass UnitClass; // pour les units la classe
-    UnitRole unitRole; // pour les units leurs role attaque ou defense
     const char* name; // nom de la carte
     int cost; // cout en or de la carte
     bool selected; // si la carte est selectionnée
