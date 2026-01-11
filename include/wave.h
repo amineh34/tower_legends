@@ -1,8 +1,8 @@
 #pragma once
-#include <stdbool.h>
 #include <raylib.h>
 #include "tower.h"
 #include "player.h"
+#include "card_system.h"
 
 typedef enum EnemyType {
     ENEMY_ORC,
@@ -56,14 +56,15 @@ typedef struct Enemy {
 
 extern Vector2 spawnTop;
 extern Vector2 spawnBottom;
-extern float waveIntervalTime;              
+extern float waveIntervalTime;
 
 void InitWave();
 void SpawnOne(EnemyType type);
+void SpawnOneUnit(CardType type_card,int couleur , Vector2 pos);
 void Wave_Update(void);
 void UnloadEnemyTextures(void);
 void Enemy_Draw(void);
-Enemy* Enemy_GetById(int id);
+Enemy *Enemy_GetById(int id);
 void Enemy_Damage(Enemy* e, float amount);
 void Enemy_Kill(Enemy* e);
 void Enemy_SetTarget(Enemy* e, Tower* target);

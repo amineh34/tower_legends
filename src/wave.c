@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include <stdint.h>
+#include "arrow.h"
 #include <raylib.h>
 #include <float.h>
 #include <stdio.h>
@@ -154,37 +154,13 @@ Rectangle EnemyHitbox(Enemy* e) {
 void SelectTarget(Enemy* e) {
     if (!e || !e->alive) return;
 
-    // 1. Cible par défaut : Le Camp
     Vector2 finalDestination = (Vector2){800, 250};
-    
-    // Distance actuelle vers le camp
+
     float dx = e->position.x - finalDestination.x;
     float dy = e->position.y - finalDestination.y;
     float minDistanceSq = dx*dx + dy*dy;
     
     Vector2 bestTargetPos = finalDestination;
-
-    // --- ZONE A DECOMMENTER QUAND VOUS AUREZ VOS TABLEAUX ---
-    
-    // EXEMPLE : Boucle sur vos Unités
-    // for(int i=0; i < unitCount; i++) {
-    //     if(!units[i].alive) continue;
-    //     float dist = Vector2DistanceSqr(e->position, units[i].position);
-    //     if(dist < minDistanceSq) {
-    //         minDistanceSq = dist;
-    //         bestTargetPos = units[i].position;
-    //     }
-    // }
-
-    // EXEMPLE : Boucle sur vos Tours
-    // for(int i=0; i < towerCount; i++) {
-    //     if(!towers[i].active) continue;
-    //     float dist = Vector2DistanceSqr(e->position, towers[i].position);
-    //     if(dist < minDistanceSq) {
-    //         minDistanceSq = dist;
-    //         bestTargetPos = towers[i].position;
-    //     }
-    // }
 
     e->target = bestTargetPos;
 }
@@ -228,7 +204,6 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->damage = 0;
     e->speed = 1;
     e->texture = enemyTextures[t][ENEMY_WALKING];
-    e->userData = NULL;
     e->deathStartTime = 0;
     e->timer = 0.0f;
 }
@@ -344,7 +319,7 @@ void Enemy_Draw(void) {
             Rectangle source = (Rectangle){ frameIndex * dim, e->state * dim, dim, dim };
             Rectangle dest = (Rectangle){ e->position.x, e->position.y, 100*2, 100*2 };
             if (e->target.x < e->position.x) source.width = -source.width;
-            DrawTexturePro(e->texture, source, dest, (Vector2){0,0}, 0, WHITE);
+            DrawTexturePro(e->texture, source, dest, (Vector2){dim,dim}, 0, WHITE);
         }
     }
 }
@@ -368,7 +343,6 @@ void Enemy_Move(Enemy *e) {
         // La cible est déjà atteinte ou très proche
         e->state = ENEMY_ATTACK01;
         e->texture = enemyTextures[e->type][ENEMY_ATTACK01];
-        printf("Enemy %d reached target.\n", e->id); 
         return;
     }
     
@@ -379,8 +353,6 @@ void Enemy_Move(Enemy *e) {
     float distanceToMove = e->speed * dt * 50.0f; // Multiplier par une constante pour donner une vitesse raisonnable (50.0f ici)
     e->position.x += dir.x * distanceToMove;
     e->position.y += dir.y * distanceToMove;
-
-    Rectangle hitbox = EnemyHitbox(e);
 
     // Vérifier collisions avec les autres ennemis 
     float separationForce = 1.0f; // Facteur pour la force de séparation
@@ -411,9 +383,7 @@ void Enemy_Move(Enemy *e) {
             // Pousser l'autre ennemi aussi (moins fort, par exemple)
             other->position.x -= diff.x * pushAmount * 0.5f;
             other->position.y -= diff.y * pushAmount * 0.5f;
-            
-            // Mettre à jour la hitbox après séparation (optionnel, mais recommandé)
-            hitbox = EnemyHitbox(e);
+
         }
     }
 }
@@ -433,6 +403,18 @@ void EnemyDie(Enemy *e){
     if ((int)(e->timer-e->deathStartTime) % enemyTypeFramesPerState[e->type][e->state] == enemyTypeFramesPerState[e->type][e->state]-1){
         e->alive = false;
         e->deathStartTime = 0;
+    }
+}
+
+Enemy *Enemy_GetById(int id) {
+    int i = 0;
+    while (i<=enemyCapacity && enemies[i].id !=id) {
+        i=i+1;
+    }
+    if ((enemies[i].id == id) && (enemies[i].alive)) {
+        return &enemies[i];
+    }else {
+        return NULL;
     }
 }
 

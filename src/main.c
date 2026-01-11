@@ -5,6 +5,7 @@
 #include "gameover.h"
 
 #define RAYGUI_IMPLEMENTATION
+#include "arrow.h"
 #include "../raygui.h"
 
 #include "menu.h"
@@ -53,6 +54,7 @@ int main() {
         UpdateGame();
         DrawGame();
         Enemy_Draw();
+        DrawArrows();
     }
     else if (gameState == STATE_GAME_OVER) {
         UpdateGameOver();

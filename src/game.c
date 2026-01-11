@@ -7,6 +7,7 @@
 #include "gameover.h"
 #include "start.h"
 #include "card_system.h"
+#include "arrow.h"
 
 static bool gameInitialized = false;
 static Music gameMusic; // musique du jeu
@@ -73,7 +74,7 @@ void InitGame(void) {
     if (mapLoaded) {
         TraceLog(LOG_INFO, "Map chargee !");
         InitWave(); // only once
-
+        InitArrows();
         //charger les textures des tours + verifier le chargement
         towerKingTextureP1 = LoadTexture("assets/V1/batiment/blue/Tower.png");
         towerKingTextureP2 = LoadTexture("assets/V1/batiment/red/Tower.png");
@@ -181,7 +182,7 @@ void InitGame(void) {
 void UpdateGame(void) {
     // ... other game logic ...
     Wave_Update();
-
+    UpdateArrows();
     if (musicLoaded){
         SetMusicVolume(gameMusic, sliderMusicVol);
         // On met à jour le stream musical

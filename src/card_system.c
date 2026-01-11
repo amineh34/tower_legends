@@ -1,6 +1,7 @@
 #include "card_system.h"
 #include <stdio.h>
 
+#include "arrow.h"
 #include "wave.h"
 
 // les données des cartes ils vont être similiare à celle de towerStatsBase
