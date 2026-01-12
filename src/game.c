@@ -1,4 +1,5 @@
 #include <raylib.h>
+#include <stdio.h>
 #include "game.h"
 #include "wave.h"
 #include "player.h"
@@ -60,6 +61,7 @@ static bool RoiRougeLoaded = false;
 
 void InitGame(void) {
     gameInitialized = true;
+    playersInitialized = false;
     mapTexture = LoadTexture("assets/map/mapv2.png");
     mapLoaded = (mapTexture.id > 0);
     gameMusic = LoadMusicStream("assets/sounds/game.mp3"); // musique du jeu chargée
@@ -215,6 +217,7 @@ void UpdateGame(void) {
     if (!p1->isAlive  || !p2->isAlive){
         InitGameOver();
         extern GameState gameState;
+        printf("HEYHEYEHYEHEYHEYEHYEHYE");
         gameState = STATE_GAME_OVER;
         return;
     }

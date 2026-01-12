@@ -46,7 +46,7 @@ typedef struct Enemy {
     Vector2 spawnPosition;
     float hp;
     float maxHp;
-    int damage;
+    float damage;
     float speed;
     Texture2D texture;
     int enemy_id;
@@ -78,5 +78,6 @@ void Enemy_Update(Enemy *e);
 void Enemy_Move(Enemy *e);
 void Enemyattack(Enemy *e);  
 void EnemyDie(Enemy *e);
+void ResetWave();
 
 

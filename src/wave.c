@@ -1,6 +1,7 @@
 #include "wave.h"
 #include "game.h"
 #include "card_system.h"
+#include "tower.h"
 #include "player.h"
 #include <stdlib.h>
 #include <string.h>
@@ -16,10 +17,11 @@ const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
     { 2,2,4,1,2,2}, // Ghost
     { 8,8,8,8,1,4},
     { 8,8,8,8,1,4},
-    { 3,3,3,3,3,6},
-    { 3,3,3,3,3,6},
     { 4,4,4,4,4,6},
-    { 4,4,4,4,4,6}
+    { 4,4,4,4,4,6},
+    { 3,3,3,3,3,6},
+    { 3,3,3,3,3,6}
+
 };
 
 const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
@@ -28,10 +30,10 @@ const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
     256, //ghost
     192,
     192,
-    320,
-    320,
     192,
-    192
+    192,
+    320,
+    320
 };
 
 
@@ -76,7 +78,23 @@ static const char *enemyTexturePaths[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT] = {
         "assets/V1/unite/red/archer/Archer_Shoot.png",
         "assets/V1/unite/red/archer/Archer_Run.png",
         "assets/V1/unite/red/archer/Archer_Run.png"
-},
+    },
+    {
+        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/blue/soldat/Warrior_Run.png"
+    },
+{
+        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
+        "assets/V1/unite/red/soldat/Warrior_Run.png"
+    },
     {   
         "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
         "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
@@ -92,22 +110,6 @@ static const char *enemyTexturePaths[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT] = {
         "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
         "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
         "assets/V1/unite/red/lancer/Lancer_Run.png"
-    },
-    {   
-        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
-        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
-        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
-        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
-        "assets/V1/unite/blue/soldat/Warrior_Attack1.png",
-        "assets/V1/unite/blue/soldat/Warrior_Run.png"
-    },
-    {   
-        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
-        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
-        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
-        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
-        "assets/V1/unite/red/soldat/Warrior_Attack1.png",
-        "assets/V1/unite/red/soldat/Warrior_Run.png"
     }
 };
 
@@ -126,14 +128,15 @@ static int waveIndex = 0;
 static int waveSpawning = false;
 
 static int enemyCapacity = 2000;
-static int enemiesPerWave = 20;
+static int enemiesPerWave = 5;
 static int spawnedThisWave = 0;
 static int enemy_vivant = 0;
 
 static int nextEnemyId = 1;
 
-float waveInterval = 10.0f;
-static float spawnIntervalBetween = 0.0f;
+float waveInterval = 6.0f;
+float wavetimer = 15.0f;
+static float spawnIntervalBetween = 0.2f;
 static float spawnTimer = 0.0f;
 
 Enemy *enemies;
@@ -170,7 +173,6 @@ int SelectTargetEnemy(Enemy* e) {
         if (e->alive && other->alive) {
             Vector2 diff = { e->position.x - other->position.x, e->position.y - other->position.y };
             float centerDistSq = diff.x * diff.x + diff.y * diff.y;
-            printf("%f \n",centerDistSq);
 
             if (centerDistSq < 160000) {
                 e->enemy_id = other->id;
@@ -233,10 +235,8 @@ void Enemy_Damage(Enemy* e, float amount) {
 
 void Enemy_Kill(Enemy* e) {
     if (!e || !e->alive) return;
-
     e->state = ENEMY_DYING;
     e->texture = enemyTextures[e->type][ENEMY_DYING];
-    enemy_vivant--;
 }
 
 static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
@@ -248,7 +248,7 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->spawnPosition = pos;
     e->hp = 100.0f;
     e->maxHp = 100.0f;
-    e->damage = 0;
+    e->damage = 10;
     e->speed = 1;
     e->texture = enemyTextures[t][ENEMY_WALKING];
     e->cible = NULL;
@@ -292,21 +292,23 @@ void SpawnOneUnit(CardType type_card,int couleur , Vector2 pos) {
 
     Enemy* e = &enemies[slot];
     memset(e, 0, sizeof(Enemy));
-    printf("%d",type_card);
-    EnemyType type = 4 + type_card - couleur;
+    EnemyType type = 3 + 2*type_card + couleur;
     InitEnemy(e, type, pos);
-    enemy_vivant++;
 }
 
 void Wave_Update() {
+
     if (!enemies) return;
     float dt = GetFrameTime();
-    if (enemy_vivant == 0 && !waveSpawning) {
+    if (enemy_vivant <= 0 && !waveSpawning && wavetimer>waveInterval) {
         printf("Wave %d completed!\n", waveIndex);
         waveIndex++;
         enemiesPerWave += 2; // Augmente le nombre d'ennemis par vague
         waveSpawning = true;
         spawnedThisWave = 0;
+        enemy_vivant = 0;
+    }else if (enemy_vivant <= 0 && !waveSpawning){
+        wavetimer += dt;
     }
 
     spawnTimer += dt;
@@ -321,6 +323,7 @@ void Wave_Update() {
         if (spawnedThisWave >= enemiesPerWave || spawnedThisWave >= enemyCapacity) {
             spawnedThisWave = 0;
             waveSpawning = false;
+            wavetimer = 0;
         }
     }
 
@@ -378,7 +381,7 @@ void Enemy_Draw(void) {
             }else if (e->cible == NULL) {
                 if (target->position.x < e->position.x) source.width = -source.width;
             }
-            DrawTexturePro(e->texture, source, dest, (Vector2){dim,dim}, 0, WHITE);
+            DrawTexturePro(e->texture, source, dest, (Vector2){100,100}, 0, WHITE);
         }
     }
 }
@@ -419,6 +422,7 @@ void Enemy_Move(Enemy *e) {
     for (int i = 0; i < enemyCapacity; i++) {
         Enemy* other = &enemies[i];
         if (other == e || !other->alive || other->state == ENEMY_DYING) continue;
+        if (other->type == ALLY_RED_ARCHER || ALLY_BLUE_ARCHER == other->type) continue;
 
         // Calculer la distance entre les centres des ennemis
         Vector2 diff = { e->position.x - other->position.x, e->position.y - other->position.y };
@@ -447,11 +451,16 @@ void Enemy_Move(Enemy *e) {
 }
 
 void Enemyattack(Enemy *e){
-    Enemy *target = Enemy_GetById(e->enemy_id);
+    Tower *target = e->cible;
     if (target == NULL) return;
     Vector2 dir = { target->position.x - e->position.x, target->position.y - e->position.y };
     float distSq = dir.x * dir.x + dir.y * dir.y;
     float dist = sqrtf(distSq);
+
+    if (1 == ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state]) {
+        e->timer++;
+        DamageTower(e->cible, e->damage);
+    }
 
     if(dist > 40.0f){
         e->state = ENEMY_WALKING;
@@ -461,8 +470,13 @@ void Enemyattack(Enemy *e){
 
 void EnemyDie(Enemy *e){
     if ((int)(e->timer-e->deathStartTime) % enemyTypeFramesPerState[e->type][e->state] == enemyTypeFramesPerState[e->type][e->state]-1){
-        e->alive = false;
-        e->deathStartTime = 0;
+        if (e->alive) {
+            e->alive = false;
+            enemy_vivant--;
+            e->deathStartTime=0;
+            Player* cible = e->player ? GetPlayer1() : GetPlayer2();
+            AddGold(cible,20);
+        }
     }
 }
 
@@ -476,6 +490,11 @@ Enemy *Enemy_GetById(int id) {
     }else {
         return NULL;
     }
+}
+
+void ResetWave() {
+    free(enemies);
+    waveIndex =0;
 }
 
 

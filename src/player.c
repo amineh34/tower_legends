@@ -2,7 +2,6 @@
 #include "player.h"
 #include "tower.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 //Initialisation d'un joueur avec ses valeurs de départ

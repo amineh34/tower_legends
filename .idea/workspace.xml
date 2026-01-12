@@ -24,13 +24,16 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="35cb0b5c-5de0-4c55-b31d-2e5be2f5d71b" name="Changes" comment="systeme cibles">
+    <list default="true" id="35cb0b5c-5de0-4c55-b31d-2e5be2f5d71b" name="Changes" comment="presque fin des flêches">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/build/game.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/game.o" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/player.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/player.o" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/gameover.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/gameover.o" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/build/wave.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/wave.o" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/include/player.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/player.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/include/wave.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/wave.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/arrow.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/arrow.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/game.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gameover.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/gameover.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/player.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/player.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/wave.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/wave.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tower_defense" beforeDir="false" afterPath="$PROJECT_DIR$/tower_defense" afterDir="false" />
@@ -213,9 +216,9 @@
       <item itemvalue="Makefile Target.clean" />
       <item itemvalue="Makefile Target.info" />
       <item itemvalue="Native Application.all" />
+      <item itemvalue="Native Application.build" />
       <item itemvalue="Native Application.info" />
       <item itemvalue="Native Application.run" />
-      <item itemvalue="Native Application.build" />
     </list>
     <recent_temporary>
       <list>
@@ -238,7 +241,8 @@
       <workItem from="1766707565630" duration="782000" />
       <workItem from="1766836114320" duration="3193000" />
       <workItem from="1767963561211" duration="3478000" />
-      <workItem from="1768148193099" duration="27943000" />
+      <workItem from="1768148193099" duration="28102000" />
+      <workItem from="1768201088675" duration="16634000" />
     </task>
     <task id="LOCAL-00001" summary="réglage compilateur sur linux">
       <option name="closed" value="true" />
@@ -296,7 +300,15 @@
       <option name="project" value="LOCAL" />
       <updated>1768176823263</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="presque fin des flêches">
+      <option name="closed" value="true" />
+      <created>1768182097981</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1768182097981</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -319,6 +331,7 @@
     <MESSAGE value="réglage compilateur sur linux&#10;fin des problemes avec unit etc&#10;spawn buggé avec les unités" />
     <MESSAGE value="ajout des fleches et de la fonction shootarrow" />
     <MESSAGE value="systeme cibles" />
-    <option name="LAST_COMMIT_MESSAGE" value="systeme cibles" />
+    <MESSAGE value="presque fin des flêches" />
+    <option name="LAST_COMMIT_MESSAGE" value="presque fin des flêches" />
   </component>
 </project>

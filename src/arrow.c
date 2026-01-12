@@ -54,7 +54,7 @@ void ShootArrow(Enemy *archer, Enemy *enemy) {
     arrow->v0x = enemy->position.x - archer->position.x;
     arrow->v0y = enemy->position.y - archer->position.y - 10.0;
     arrow->velocity = (Vector2){arrow->v0x,arrow->v0y};
-    arrow->damage = 25;
+    arrow->damage = 50;
     arrow->texture = texture;
     arrow->target = enemy;
     arrow->state = true;
@@ -93,7 +93,7 @@ void UpdateArrows() {
             } else {
                 // La cible est déjà atteinte ou très proche
                 a->state = false;
-                Enemy_Damage(a->target,a->damage);
+                Enemy_Kill(a->target);
             }
 
 
