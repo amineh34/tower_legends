@@ -7,10 +7,12 @@
 #include <string.h>
 #include <math.h>
 #include "arrow.h"
+#include "arrow.h"
 #include <raylib.h>
 #include <float.h>
 #include <stdio.h>
 
+const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
 const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
     { 6,6,4,4,6,8 }, // Orc
     { 8,8,10,4,6,8},  // Slime
@@ -24,6 +26,7 @@ const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
 
 };
 
+const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
 const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
     100, // Orc
     96, // Slime
@@ -212,6 +215,17 @@ void SelectTargetTower(Enemy* e) {
     if (e->cible == NULL) {
         e->cible = GetKingTower(cible);
     }
+    Player* cible = e->player ? GetPlayer1() : GetPlayer2();
+    for (int i=0; i<MAX_TOWERS; i++) {
+        Tower *tower = GetPlayerTower(cible, i);
+        if (tower == NULL)continue;
+        if (tower->active) {
+            e->cible = tower;
+        }
+    }
+    if (e->cible == NULL) {
+        e->cible = GetKingTower(cible);
+    }
 }
 
 
@@ -253,6 +267,8 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->texture = enemyTextures[t][ENEMY_WALKING];
     e->cible = NULL;
     e->player = GetRandomValue(0, 1);
+    e->cible = NULL;
+    e->player = GetRandomValue(0, 1);
     e->deathStartTime = 0;
     e->timer = 0.0f;
 }
@@ -262,6 +278,7 @@ void InitWave() {
         enemies = (Enemy*)calloc(enemyCapacity,sizeof(Enemy));
         LoadEnemyTextures();
         waveIndex = 1;
+    }  
     }  
     if (!enemies) return;
     return;
@@ -276,6 +293,8 @@ void SpawnOne(EnemyType type) {
 
     Enemy* e = &enemies[slot];
     memset(e, 0, sizeof(Enemy));
+    
+    
     
     
     Vector2 spawnPos = spawnPoints[rand() % 2];
@@ -316,6 +335,7 @@ void Wave_Update() {
     if (waveSpawning && spawnTimer >= spawnIntervalBetween) {
         spawnTimer = 0.0f;
         EnemyType t = (EnemyType)(rand()% 3);
+        EnemyType t = (EnemyType)(rand()% 3);
 
         SpawnOne(t);
         spawnedThisWave++;
@@ -341,6 +361,12 @@ void Enemy_Update(Enemy *e){
     }
     SelectTargetTower(e);
 
+    if (e->type == ALLY_RED_ARCHER || ALLY_BLUE_ARCHER == e->type) {
+        AttackArcher(e);
+        return;
+    }
+    SelectTargetTower(e);
+
     switch(e->state){
         case ENEMY_WALKING:
             Enemy_Move(e);
@@ -358,6 +384,7 @@ void Enemy_Update(Enemy *e){
             break;
         case ENEMY_IDLE:
             break;
+        default:    
         default:    
             break;
     }
@@ -395,6 +422,9 @@ void Enemy_Move(Enemy *e) {
     Tower *target = e->cible;
     if (target==NULL) return;
     Vector2 dir = { target->position.x- e->position.x, target->position.y - e->position.y };
+    Tower *target = e->cible;
+    if (target==NULL) return;
+    Vector2 dir = { target->position.x- e->position.x, target->position.y - e->position.y };
     float distSq = dir.x * dir.x + dir.y * dir.y;
 
     float dist = sqrtf(distSq);
@@ -407,6 +437,8 @@ void Enemy_Move(Enemy *e) {
         // La cible est déjà atteinte ou très proche
         e->state = ENEMY_ATTACK01;
         e->texture = enemyTextures[e->type][ENEMY_ATTACK01];
+        e->state = ENEMY_ATTACK01;
+        e->texture = enemyTextures[e->type][ENEMY_ATTACK01];
         return;
     }
 
@@ -415,6 +447,7 @@ void Enemy_Move(Enemy *e) {
     e->position.x += dir.x * distanceToMove;
     e->position.y += dir.y * distanceToMove;
 
+    // Vérifier collisions avec les autres ennemis 
     // Vérifier collisions avec les autres ennemis 
     float separationForce = 1.0f; // Facteur pour la force de séparation
     float minSeparationDistSq = 50.0f * 50.0f; // Distance de séparation (ajuster au besoin)
@@ -431,8 +464,10 @@ void Enemy_Move(Enemy *e) {
         if (centerDistSq < minSeparationDistSq && centerDistSq > FLT_EPSILON) {
             float centerDist = sqrtf(centerDistSq);
             
+            
             // Calculer la force de répulsion
             float pushAmount = (1.0f - (centerDist / sqrtf(minSeparationDistSq))) * separationForce * dt * 50.0f;
+            
             
             // Normaliser la direction de la répulsion
             diff.x /= centerDist;
@@ -441,6 +476,7 @@ void Enemy_Move(Enemy *e) {
             // Appliquer la répulsion (pousser les deux ennemis pour une meilleure séparation)
             e->position.x += diff.x * pushAmount;
             e->position.y += diff.y * pushAmount;
+            
             
             // Pousser l'autre ennemi aussi (moins fort, par exemple)
             other->position.x -= diff.x * pushAmount * 0.5f;

@@ -37,7 +37,7 @@ static const TowerStats towerStatsBase[TOWER_TYPE_COUNT] = {
     }
 };
 
-// fonction pour obtenir les stats du type d'une tour
+// fonction pour obtenir les stats du type d'une tour 
 TowerStats GetTowerStats(TowerType type){
     if (type >= 0 && type < TOWER_TYPE_COUNT){
         return towerStatsBase[type];
@@ -92,7 +92,7 @@ void DamageTower(Tower* tower, float damage){
     }
 }
 
-//mettre a jour le cooldown d'une tour
+//mettre a jour le cooldown d'une tour 
 void UpdateTower(Tower* tower, float deltaTime){
     if (!tower->active) return;
     tower -> lastShot += deltaTime;
@@ -126,11 +126,11 @@ void DrawTowerHealthBar(Tower* tower) {
     float barWidth = 60;
     float barHeight = 8;
     float barX = tower->position.x - barWidth/2;
-    float barY = tower ->position.y - 50; //on se place 50px au dessus de la tour
+    float barY = tower ->position.y - 130; //on se place 130px au dessus de la tour
 
     DrawRectangle(barX, barY, barWidth, barHeight, DARKGRAY); // fond gris pour la barre de vie non remplit pour le moment
 
-    Color healthColor = GREEN; //full vie -> vert
+    Color healthColor = GREEN; //full vie -> vert 
     if (healthPercent < 0.3f) healthColor = RED; // en dessous de 30% la vie devient rouge
     else if (healthPercent < 0.6f) healthColor = ORANGE; // entre 60 et 30% vie -> orange
     // On dessine la barre de santé
@@ -138,11 +138,11 @@ void DrawTowerHealthBar(Tower* tower) {
     DrawRectangleLines(barX, barY, barWidth, barHeight, BLACK);
 }
 
-//Dessin de la range d'une tour
+//Dessin de la range d'une tour 
 void DrawTowerRange(Tower* tower, Color rangeColor) {
     if (!tower -> active || tower -> type == TOWER_KING) return;
 
-    DrawCircleLines(tower->position.x, tower->position.y, tower->range, rangeColor); // contour du cercle
+    DrawCircleLines(tower->position.x, tower->position.y, tower->range, rangeColor); // contour du cercle 
     DrawCircle(tower->position.x, tower->position.y, tower->range, Fade(rangeColor, 0.05f)); // dessin du cercle avec 5% d'opacité plein Possiblement a enlever
 }
 
@@ -150,7 +150,7 @@ void DrawTowerRange(Tower* tower, Color rangeColor) {
 bool CanTowerShoot(Tower* tower){
     if (!tower -> active) return false;
     if (tower -> type == TOWER_KING) return false;
-    return tower -> lastShot >= tower ->fireRate; // si le temps mesurer depuis le dernier tire est superieur à la capacité de tirer alors a ce moment la la tour sera capable de pouvoir re-tirer
+    return tower -> lastShot >= tower ->fireRate; // si le temps mesurer depuis le dernier tire est superieur à la capacité de tirer alors a ce moment la la tour sera capable de pouvoir re-tirer 
 }
 
 // une fois que la tour a tirée on a besoin de réinitialiser le cooldown
@@ -158,11 +158,11 @@ void ResetTowerCooldown(Tower* tower) {
     tower->lastShot = 0.0f;
 }
 /* Explication du systeme de tirs
-    lastShot += deltaTime dans l'idée deltaTime sera le temps ecoulé entre 2 frames par exemple
+    lastShot += deltaTime dans l'idée deltaTime sera le temps ecoulé entre 2 frames par exemple 
         fireRate = 1.0 seconde
         deltaTime = 0.016
         cela prendrais 63 frames pour pouvoir tirer car 0.016 * 63 = 1,008
-        donc pour verifier si on peut tirer il suffit de regarder si
+        donc pour verifier si on peut tirer il suffit de regarder si 
         lastShot >= fireRate
         puis on ire et on a besoin de réinitialiser le cooldown en re mettant
         le lastShot à 0 puis on recompte avec deltatime ainsi de suite*/
