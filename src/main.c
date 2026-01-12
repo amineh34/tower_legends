@@ -5,7 +5,6 @@
 #include "gameover.h"
 
 #define RAYGUI_IMPLEMENTATION
-#include "arrow.h"
 #include "../raygui.h"
 
 #include "menu.h"
@@ -35,13 +34,13 @@ int main() {
 
     // On cache le curseur natif
     HideCursor();
-   
 
-    
-    
+
+
+
     // Initialiser le menu
     InitMenu();
-    
+
     while (!WindowShouldClose()) {
 
     BeginDrawing();
@@ -54,7 +53,6 @@ int main() {
         UpdateGame();
         DrawGame();
         Enemy_Draw();
-        DrawArrows();
     }
     else if (gameState == STATE_GAME_OVER) {
         UpdateGameOver();
@@ -70,7 +68,7 @@ int main() {
     EndDrawing();
 }
 
-    
+
     CleanupMenu();
     CloseAudioDevice();
     CloseWindow();

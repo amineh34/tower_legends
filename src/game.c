@@ -8,7 +8,6 @@
 #include "gameover.h"
 #include "start.h"
 #include "card_system.h"
-#include "arrow.h"
 
 static bool gameInitialized = false;
 static Music gameMusic; // musique du jeu
@@ -51,12 +50,9 @@ static bool coinLoaded = false;
 static Texture2D heartTexture;
 static bool heartLoaded = false;
 
-static Texture2D RoiBleuTexture;
-static bool RoiBleuLoaded = false;
-
-static Texture2D RoiRougeTexture;
-static bool RoiRougeLoaded = false;
-
+#define MAX_UNITS 50
+static Unit units[MAX_UNITS];
+static int unitCount=0;
 
 
 void InitGame(void) {
@@ -76,7 +72,7 @@ void InitGame(void) {
     if (mapLoaded) {
         TraceLog(LOG_INFO, "Map chargee !");
         InitWave(); // only once
-        InitArrows();
+
         //charger les textures des tours + verifier le chargement
         towerKingTextureP1 = LoadTexture("assets/V1/batiment/blue/Tower.png");
         towerKingTextureP2 = LoadTexture("assets/V1/batiment/red/Tower.png");
@@ -116,7 +112,7 @@ void InitGame(void) {
         InitCardDeck(&deckP2, (Vector2){900, 680}, 1); // position en bas à droite
         LoadCardTextures(&deckP2);
 
-    } 
+    }
     else {
         TraceLog(LOG_ERROR, "Impossible de charger la map !");
     }
@@ -161,30 +157,52 @@ void InitGame(void) {
     } else {
         TraceLog(LOG_ERROR, "Impossible de charger l'icone joueur 2 !");
     }
-
-    // image roi bleu
-    RoiBleuTexture = LoadTexture("assets/textures/roibleu.png");
-    RoiBleuLoaded = (RoiBleuTexture.id > 0);
-    if (RoiBleuLoaded) {
-        TraceLog(LOG_INFO, "roi bleu chargee !");
-    } else {
-        TraceLog(LOG_ERROR, "Impossible de charger le roi bleu !");
+    for (int i = 0; i < MAX_UNITS; i++) {
+        units[i].active = false;
+    }
+    unitCount = 0;
+}
+void SpawnUnit(Player* player, UnitClass unitClass, UnitRole role, Vector2 position) {
+    if (unitClass == ARCHER || unitClass == WARRIOR) {
+        return;
+    }
+    if (unitCount >= MAX_UNITS) {
+        TraceLog(LOG_WARNING, "Limite d'unités atteinte!");
+        return;
     }
 
-    // image roi rouge
-    RoiRougeTexture = LoadTexture("assets/textures/roirouge.png");
-    RoiRougeLoaded = (RoiRougeTexture.id > 0);
-    if (RoiRougeLoaded) {
-        TraceLog(LOG_INFO, "roi rouge chargee !");
-    } else {
-        TraceLog(LOG_ERROR, "Impossible de charger le roi rouge !");
+    // Initialiser avec une texture vide par défaut
+    Texture2D unitTexture = { 0 };
+
+    // Charger la texture selon la classe
+    if (unitClass == LANCER) {
+        unitTexture = (player->id == PLAYER_1) ?
+            LoadTexture("assets/V1/unite/blue/lancer/Lancer_Run.png") :
+            LoadTexture("assets/V1/unite/red/lancer/Lancer_Run.png");
+    } else if (unitClass == ARCHER) {
+         unitTexture = (player->id == PLAYER_1) ?
+            LoadTexture("assets/V1/unite/blue/Archer/Archer_Run.png") :
+            LoadTexture("assets/V1/unite/red/Archer/Archer_Run.png");
+    } else if (unitClass == WARRIOR) {
+        // Ajoutez vos chemins ici
+    }
+
+    // Trouver un slot libre
+    for (int i = 0; i < MAX_UNITS; i++) {
+        if (!units[i].active) {
+            units[i] = CreateUnit(unitClass, role, position, player->id, unitTexture);
+            // On ne compte que les unités actives
+            unitCount++;
+            TraceLog(LOG_INFO, "Unité créée à l'index %d", i);
+            return;
+        }
     }
 }
 
 void UpdateGame(void) {
     // ... other game logic ...
     Wave_Update();
-    UpdateArrows();
+
     if (musicLoaded){
         SetMusicVolume(gameMusic, sliderMusicVol);
         // On met à jour le stream musical
@@ -221,6 +239,12 @@ void UpdateGame(void) {
         gameState = STATE_GAME_OVER;
         return;
     }
+    float deltaTime = GetFrameTime();
+    for (int i = 0; i < MAX_UNITS; i++) {
+        if (units[i].active) {
+            UpdateUnit(&units[i], deltaTime);
+        }
+    }
 
 }
 
@@ -231,6 +255,13 @@ void DrawGame(void) {
             // Dessiner les tours des joueurs
             DrawPlayerTowers(&player1);
             DrawPlayerTowers(&player2);
+            for (int i = 0; i < MAX_UNITS; i++) {
+            if (units[i].active) {
+            DrawUnit(&units[i]);
+            DrawUnitHealthBar(&units[i]);
+        }
+    }
+
             // Dessiner les HUD des joueurs
             DrawPlayerHUD(&player1, (Vector2){100, 30});
             DrawPlayerHUD(&player2, (Vector2){1050, 30});
@@ -246,17 +277,17 @@ void DrawGame(void) {
         DrawTexturePro(
             coinTexture,
             (Rectangle){0, 0, coinTexture.width, coinTexture.height},
-            (Rectangle){1045, 55, coinTexture.width * 2, coinTexture.height * 2}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){1045, 55, coinTexture.width * 2, coinTexture.height * 2},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
         DrawTexturePro(
             coinTexture,
             (Rectangle){0, 0, coinTexture.width, coinTexture.height},
-            (Rectangle){95, 55, coinTexture.width * 2, coinTexture.height * 2}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){95, 55, coinTexture.width * 2, coinTexture.height * 2},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -265,17 +296,17 @@ void DrawGame(void) {
         DrawTexturePro(
             heartTexture,
             (Rectangle){0, 0, heartTexture.width, heartTexture.height},
-            (Rectangle){1040, 15, heartTexture.width * 1.5, heartTexture.height * 1.5}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){1040, 15, heartTexture.width * 1.5, heartTexture.height * 1.5},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
         DrawTexturePro(
             heartTexture,
             (Rectangle){0, 0, heartTexture.width, heartTexture.height},
-            (Rectangle){90, 15, heartTexture.width * 1.5, heartTexture.height * 1.5}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){90, 15, heartTexture.width * 1.5, heartTexture.height * 1.5},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -284,17 +315,17 @@ void DrawGame(void) {
         DrawTexturePro(
             iconTexture,
             (Rectangle){0, 0, iconTexture.width, iconTexture.height},
-            (Rectangle){-100, -35, iconTexture.width * 1.2, iconTexture.height * 1.2}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){-100, -35, iconTexture.width * 1.2, iconTexture.height * 1.2},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
         DrawTexturePro(
             iconTexture,
             (Rectangle){0, 0, iconTexture.width, iconTexture.height},
-            (Rectangle){1070, -35, iconTexture.width * 1.2, iconTexture.height * 1.2}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){1070, -35, iconTexture.width * 1.2, iconTexture.height * 1.2},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -303,8 +334,8 @@ void DrawGame(void) {
             iconJ1Texture,
             (Rectangle){500, 500, iconJ1Texture.width, iconJ1Texture.height},
             (Rectangle){3, 20, iconJ1Texture.width * 0.2, iconJ1Texture.height * 0.2 }, // redimensionner de 20%
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -313,28 +344,8 @@ void DrawGame(void) {
             iconJ2Texture,
             (Rectangle){0, 0, -iconJ2Texture.width, iconJ2Texture.height},
             (Rectangle){1170, 20, iconJ2Texture.width * 0.2, iconJ2Texture.height * 0.2 }, // redimensionner de 20%
-            (Vector2){0, 0}, 
-            0.0f, 
-            WHITE
-        );
-    }
-    if (RoiBleuLoaded) {
-        DrawTexturePro(
-            RoiBleuTexture,
-            (Rectangle){0, 0, RoiBleuTexture.width, RoiBleuTexture.height},
-            (Rectangle){0, 220, RoiBleuTexture.width * 0.15, RoiBleuTexture.height * 0.15 }, // redimensionner de 20%
-            (Vector2){0, 0}, 
-            0.0f, 
-            WHITE
-        );
-    }
-    if (RoiRougeLoaded) {
-        DrawTexturePro(
-            RoiRougeTexture,
-            (Rectangle){0, 0, RoiRougeTexture.width, RoiRougeTexture.height},
-            (Rectangle){1160, 220, RoiRougeTexture.width * 0.15, RoiRougeTexture.height * 0.15 }, // redimensionner de 20%
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -364,14 +375,6 @@ void CleanupGame(void) {
     if (iconJ2Loaded) {
         UnloadTexture(iconJ2Texture);
         iconJ2Loaded = false;
-    }
-    if (RoiBleuLoaded) {
-        UnloadTexture(RoiBleuTexture);
-        RoiBleuLoaded = false;
-    }
-    if (RoiRougeLoaded) {
-        UnloadTexture(RoiRougeTexture);
-        RoiRougeLoaded = false;
     }
     UnloadCardTextures(&deckP1);
     UnloadCardTextures(&deckP2);
