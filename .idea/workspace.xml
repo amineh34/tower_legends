@@ -25,15 +25,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="35cb0b5c-5de0-4c55-b31d-2e5be2f5d71b" name="Changes" comment="systeme cibles">
+      <change afterPath="$PROJECT_DIR$/include/unit.h" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/unit.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/game.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/game.o" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/player.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/player.o" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/wave.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/wave.o" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/include/card_system.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/card_system.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/include/game.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/game.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/include/player.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/player.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/include/tower.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/tower.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/include/wave.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/wave.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/card_system.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/card_system.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/game.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/player.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/player.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/tower.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/tower.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/wave.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/wave.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tower_defense" beforeDir="false" afterPath="$PROJECT_DIR$/tower_defense" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -61,33 +66,6 @@
   </component>
   <component name="MacroExpansionManager">
     <option name="directoryName" value="U3GhLreP" />
-  </component>
-  <component name="MakefileLocalSettings">
-    <option name="availableProjects">
-      <map>
-        <entry>
-          <key>
-            <ExternalProjectPojo>
-              <option name="name" value="projet_c" />
-              <option name="path" value="$PROJECT_DIR$" />
-            </ExternalProjectPojo>
-          </key>
-          <value>
-            <list>
-              <ExternalProjectPojo>
-                <option name="name" value="projet_c" />
-                <option name="path" value="$PROJECT_DIR$" />
-              </ExternalProjectPojo>
-            </list>
-          </value>
-        </entry>
-      </map>
-    </option>
-    <option name="projectSyncType">
-      <map>
-        <entry key="$PROJECT_DIR$" value="RE_IMPORT" />
-      </map>
-    </option>
   </component>
   <component name="McpProjectServerCommands">
     <commands />
@@ -131,7 +109,8 @@
     &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;arrows&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;/home/amine-halhali/Polytech/C/projet_c/Makefile&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
@@ -213,9 +192,9 @@
       <item itemvalue="Makefile Target.clean" />
       <item itemvalue="Makefile Target.info" />
       <item itemvalue="Native Application.all" />
+      <item itemvalue="Native Application.build" />
       <item itemvalue="Native Application.info" />
       <item itemvalue="Native Application.run" />
-      <item itemvalue="Native Application.build" />
     </list>
     <recent_temporary>
       <list>
@@ -239,6 +218,7 @@
       <workItem from="1766836114320" duration="3193000" />
       <workItem from="1767963561211" duration="3478000" />
       <workItem from="1768148193099" duration="27943000" />
+      <workItem from="1768241902908" duration="3634000" />
     </task>
     <task id="LOCAL-00001" summary="réglage compilateur sur linux">
       <option name="closed" value="true" />

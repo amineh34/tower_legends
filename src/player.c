@@ -3,7 +3,6 @@
 #include "tower.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 //Initialisation d'un joueur avec ses valeurs de départ
 Player InitPlayer(PlayerID id){
@@ -27,10 +26,10 @@ Player InitPlayer(PlayerID id){
     return player;
 }
 
-//ajouter de l'or 
+//ajouter de l'or
 void AddGold(Player* player, int amount){
     if(!player->isAlive) return;
-    
+
 
     player->gold += amount;
     TraceLog(LOG_INFO, "Joueur %d: +%d gold (Total: %d)",
@@ -66,10 +65,10 @@ void LoseLife(Player* player, int amount){
     }
 }
 
-//Vérifier si un joueur peut acheter une tour 
+//Vérifier si un joueur peut acheter une tour
 bool CanAffordTower(Player* player, TowerType type){
     if(!player->isAlive) return false;
-    
+
     int cost = GetTowerCost(type);
     return player->gold >= cost;
 }
@@ -80,7 +79,7 @@ bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D textur
 
     //vérifier si on a atteint la limite de tours
     if (player->towerCount >= MAX_TOWERS){
-        TraceLog(LOG_INFO, "Joueur %d: Limite de tours attteinte! (%d/%d)", 
+        TraceLog(LOG_INFO, "Joueur %d: Limite de tours attteinte! (%d/%d)",
         player->id + 1, player->towerCount,MAX_TOWERS);
         return false;
     }
@@ -118,7 +117,7 @@ void UpdatePlayerTowers(Player* player, float deltaTime){
     }
 }
 
-//Dessiner toutes les tours du joueur 
+//Dessiner toutes les tours du joueur
 void DrawPlayerTowers(Player* player){
     if(!player->isAlive) return;
 
@@ -141,7 +140,7 @@ void DrawPlayerHUD(Player* player, Vector2 position){
     }
 
     //Afficher l'or
-    DrawText(TextFormat("    : %d", player->gold),    
+    DrawText(TextFormat("    : %d", player->gold),
     position.x, position.y + 30, 25, GOLD);
 
     //Afficher les vies
@@ -159,9 +158,9 @@ void DrawPlayerHUD(Player* player, Vector2 position){
     //Afficher le nombre de tours
     DrawText(TextFormat("Tours: %d/%d", player->towerCount, MAX_TOWERS),
     position.x, position.y + 60, 20, WHITE);
-} 
+}
 
-//Obtenir une tour du joueur par index 
+//Obtenir une tour du joueur par index
 Tower* GetPlayerTower(Player* player, int index){
     if(index < 0 || index >= MAX_TOWERS) return NULL;
     if(!player->towers[index].active) return NULL;
@@ -180,8 +179,8 @@ void CheckDestroyedTowers(Player* player){
                 player->isAlive = false;
                 TraceLog(LOG_INFO,"Joueur %d: Tour du ROI détruite! GAME OVER!", player->id + 1);
             }
-            else{ 
-                TraceLog(LOG_INFO,"Joueur %d: Tour détruite à (%.0f/%.0f)", 
+            else{
+                TraceLog(LOG_INFO,"Joueur %d: Tour détruite à (%.0f/%.0f)",
             player->id + 1, player->towers[i].position.x, player->towers[i].position.y);
             }
         }

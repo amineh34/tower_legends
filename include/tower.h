@@ -22,10 +22,11 @@ typedef struct { // model de reference pour chaque tour
     float fireRate;
     float health;
     float maxHealth;
+    Vector2 position;
 } TowerStats;
 
-// tour réelle placée sur la carte 
-typedef struct { // instance réelle d'une tour 
+// tour réelle placée sur la carte
+typedef struct { // instance réelle d'une tour
     TowerType type;
     Vector2 position;
     int owner; // 0 = Joueurs 1 et 1 = Joueur 2
@@ -41,7 +42,7 @@ typedef struct { // instance réelle d'une tour
     Texture2D texture;
 } Tower;
 
-// Les fonction getters pour la gestion des tours 
+// Les fonction getters pour la gestion des tours
 TowerStats GetTowerStats(TowerType type);
 int GetTowerCost(TowerType type);
 
@@ -50,7 +51,7 @@ void DamageTower(Tower* tower, float damage); //Inflige des degats à une tour
 void UpdateTower(Tower* tower, float deltaTime);
 
 
-// les fonction pour dessiner les tours 
+// les fonction pour dessiner les tours
 void DrawTower(Tower* tower, Color tint);
 void DrawTowerHealthBar(Tower* tower);
 void DrawTowerRange(Tower* tower, Color rangeColor); // dessine le cercle de portée

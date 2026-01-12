@@ -1,9 +1,6 @@
 #include "card_system.h"
 #include <stdio.h>
-
-#include "arrow.h"
-#include "wave.h"
-
+#include "game.h"
 // les données des cartes ils vont être similiare à celle de towerStatsBase
 
 static const struct {
@@ -57,7 +54,7 @@ void InitCardDeck(CardDeck* deck, Vector2 position, int playerID) {
     float cardHeight = 195;
     float spacing = -25;
 
-    // Initialiser chaque carte 
+    // Initialiser chaque carte
     for (int i = 0; i < CARD_COUNT; i++) {
         Card* card = &deck->cards[i]; // pointeur vers la carte actuelle
         card->type = (CardType)i;
@@ -71,6 +68,17 @@ void InitCardDeck(CardDeck* deck, Vector2 position, int playerID) {
         if (card->contentType == CARD_CONTENT_TOWER) {
             if (i == 3) card->towerType = TOWER_ARCHER;
             else if (i == 4) card->towerType = TOWER_CANNON;
+        } else if (card->contentType == CARD_CONTENT_UNIT) {
+            if (i == 0) {
+                card->UnitClass = ARCHER;
+                card->unitRole = defendre;
+            } else if (i == 1) {
+                card->UnitClass = WARRIOR;
+                card->unitRole = attaquer;
+            } else if (i == 2) {
+                card->UnitClass = LANCER;
+                card->unitRole = defendre;
+            }
         }
 
         // Position de la carte avec une boucle pour les coller les unes aux autres
@@ -130,49 +138,43 @@ void SelectCard(CardDeck* deck, int index) {
 }
 
 void ConfirmSelection(CardDeck* deck, Player* player) {
-    if (deck->selectedCardIndex < 0 && deck ->highlightedCardIndex >= CARD_COUNT) return;
+    if (deck->selectedCardIndex < 0 && deck->highlightedCardIndex >= CARD_COUNT) return;
 
     Card* card = &deck->cards[deck->highlightedCardIndex];
 
-    //verifier si le joueur a assez d'argent
+    // 1. Vérifier si le joueur a assez d'argent
     if (player->gold < card->cost) {
-        TraceLog(LOG_INFO, "J%d: Pas assez d'or pour '%s' (Besoin: %d$, Possède: %d$)", deck->playerID + 1, card->name, card->cost, player->gold);
+        TraceLog(LOG_INFO, "J%d: Pas assez d'or pour '%s'", deck->playerID + 1, card->name);
         return;
     }
 
-    //Si c'est une unité spawn directement au milieu
+
     if (card->contentType == CARD_CONTENT_UNIT) {
-        // Position de spawn selon le joueur
-        Vector2 spawnPos;
-        if (deck->playerID == 0) {
-            //TODO : faire en sorte que quand le personnage est defenseur il spawn a coté du chateau
-            //sinon il spawn aux milieu de la map
-            spawnPos = (Vector2){200, 400}; // spawn pres du chateau gauche
-        } else {
-            spawnPos = (Vector2){1080, 400}; // spawn pres du chateau droit
+        // Déterminer la position de base selon le joueur
+        Vector2 baseSpawnPos = (deck->playerID == 0) ? (Vector2){170, 230} : (Vector2){1080, 230};
+
+        // On fait spawner 5 unités
+        for (int i = 0; i < 5; i++) {
+            Vector2 currentSpawnPos = baseSpawnPos;
+            currentSpawnPos.y += i * 67; // Décale chaque unité verticalement
+
+            // Appel de la fonction définie dans game.c
+            SpawnUnit(player, card->UnitClass, card->unitRole, currentSpawnPos);
         }
 
-        // Créer l'unité (vous devrez adapter selon votre système)
-        SpawnOneUnit(card->type, player->id,spawnPos);
-        // SpawnUnit(player, card->unitClass, card->unitRole, spawnPos);
-
-        // Déduire l'argent
+        // Déduire l'argent une seule fois pour le groupe
         SpendGold(player, card->cost);
 
-        TraceLog(LOG_INFO, "J%d: Unité '%s' spawn à (%.0f, %.0f) pour %d$",
-        deck->playerID + 1, card->name, spawnPos.x, spawnPos.y, card->cost);
+        TraceLog(LOG_INFO, "J%d: Groupe de 5 '%s' créés pour %d$", deck->playerID + 1, card->name, card->cost);
 
-        // Pas de sélection persistante pour les unités
         DeselectAllCards(deck);
     }
-    // Si c'est une TOUR -> Sélection pour placement manuel
+
     else if (card->contentType == CARD_CONTENT_TOWER) {
         SelectCard(deck, deck->highlightedCardIndex);
-        TraceLog(LOG_INFO, "J%d: Tour '%s' prête à être placée. Cliquez sur la map !",
-        deck->playerID +1, card->name);
+        TraceLog(LOG_INFO, "J%d: Tour '%s' prête à être placée.", deck->playerID + 1, card->name);
     }
 }
-
 void DeselectAllCards(CardDeck* deck) {
     for (int i = 0; i < CARD_COUNT; i++) {
         deck->cards[i].selected = false;
@@ -203,7 +205,7 @@ bool HasCardSelected(CardDeck* deck) {
 
 void UpdateCardDeck(CardDeck* deck, Player* player) {
     if (!player->isAlive) return;
-    
+
     // Pour les commandes du Joueur 1
     if (deck->playerID == 0) {
         // Déplacement vers la gauche avec la touche Q ou A
@@ -267,7 +269,7 @@ void UpdateCardDeck(CardDeck* deck, Player* player) {
 void DrawCardDeck(CardDeck* deck, Player* player) {
     for (int i = 0; i < CARD_COUNT; i++) {
         Card* card = &deck->cards[i];
-        
+
         bool canAfford = (player->gold >= card->cost);
         bool isHighlighted = (i == deck->highlightedCardIndex);
         bool isSelected = card->selected;
@@ -322,7 +324,7 @@ void DrawCardDeck(CardDeck* deck, Player* player) {
         int costWidth = MeasureText(costText, 14); // mesurer la largeur du texte
         int costX = card->bounds.x + (card->bounds.width - costWidth) / 2; // centrer le texte
         Color costColor = canAfford ? LIME : RED;
-        DrawText(costText, costX, card->bounds.y + card->bounds.height - 15, 12, costColor); 
+        DrawText(costText, costX, card->bounds.y + card->bounds.height - 15, 12, costColor);
     }
 
     // les commandes des joueurs
@@ -334,7 +336,7 @@ void DrawCardDeck(CardDeck* deck, Player* player) {
     float controlsX = deck->position.x + (400 - controlsWidth) / 2;
 
     if (HasCardSelected(deck)) {
-        DrawText("Carte sélectionnée ! Cliquez pour placer", 
+        DrawText("Carte sélectionnée ! Cliquez pour placer",
                  controlsX, deck->position.y - 40, 14, YELLOW);
         DrawText(controls, controlsX, deck->position.y - 22, 12, LIGHTGRAY);
     } else if (deck->highlightedCardIndex >= 0) {

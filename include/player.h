@@ -4,7 +4,7 @@
 #include <raylib.h>
 #include "tower.h"
 
-#define MAX_TOWERS 7
+#define MAX_TOWERS 6
 #define STARTING_GOLD 300
 #define STARTING_LIVES 500
 
@@ -19,16 +19,16 @@ typedef struct {
     int lives;  //Vies restantes
     bool isAlive;   //État du joueur
 
-    //Tableau des tours possédées par le joueur 
+    //Tableau des tours possédées par le joueur
     Tower towers[MAX_TOWERS];
     int towerCount;  //Nombre de tour active
 } Player;
 
-//Fonctions d'initialisation 
+//Fonctions d'initialisation
 Player InitPlayer(PlayerID id);
 void ResetPlayer(Player* player);
 
-//Gestion de l'économie 
+//Gestion de l'économie
 void AddGold(Player* player, int amount);
 bool SpendGold(Player* player, int amount);
 bool CanAffordTower(Player* player, TowerType type);
