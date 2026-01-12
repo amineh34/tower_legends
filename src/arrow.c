@@ -66,10 +66,9 @@ void DrawArrows() {
         Arrow *a = &arrows[i];
         if (a->state) {
             a->angle = 90 - atan(a->velocity.x/ a->velocity.y)*RAD2DEG;
-            printf("%f,a->angle \n",90-a->angle);
             Rectangle source  = (Rectangle){0,0,tailletexture,tailletexture};
             Rectangle dest = (Rectangle){a->position.x,a->position.y,50,50};
-            DrawTexturePro(a->texture,source,dest,(Vector2){16,16},a->angle,WHITE);
+            DrawTexturePro(a->texture,source,dest,(Vector2){25,25},a->angle,WHITE);
         }
     }
 }

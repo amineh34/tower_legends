@@ -24,19 +24,14 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="35cb0b5c-5de0-4c55-b31d-2e5be2f5d71b" name="Changes" comment="réglage compilateur sur linux&#10;fin des problemes avec unit etc&#10;spawn buggé avec les unités">
-      <change afterPath="$PROJECT_DIR$/include/arrow.h" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/arrow.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/V1/Arrow01(32x32).png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/card_system.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/card_system.o" afterDir="false" />
+    <list default="true" id="35cb0b5c-5de0-4c55-b31d-2e5be2f5d71b" name="Changes" comment="systeme cibles">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/build/game.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/game.o" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/main.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/main.o" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/tower.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/tower.o" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/player.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/player.o" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/build/wave.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/wave.o" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/include/player.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/player.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/include/wave.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/wave.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/card_system.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/card_system.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/game.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/player.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/player.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/wave.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/wave.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tower_defense" beforeDir="false" afterPath="$PROJECT_DIR$/tower_defense" afterDir="false" />
     </list>
@@ -108,48 +103,48 @@
   &quot;associatedIndex&quot;: 1
 }</component>
   <component name="ProjectId" id="37MJg8Nd57AN6d9o67WCtD2ZuYK" />
-  <component name="ProjectStatusUIService"><![CDATA[{
-  "uiKindId": "Widget"
-}]]></component>
+  <component name="ProjectStatusUIService">{
+  &quot;uiKindId&quot;: &quot;Widget&quot;
+}</component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Makefile Target.$(BUILD_DIR).executor": "Run",
-    "Makefile Target.Unnamed.executor": "Run",
-    "Makefile Target.all.executor": "Run",
-    "Makefile Target.clean.executor": "Run",
-    "Makefile Target.run.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Native Application.run.executor": "Run",
-    "Native Application.tower_defense.executor": "Run",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.RadMigrateCodeStyle": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "cf.first.check.clang-format": "false",
-    "cidr.known.project.marker": "true",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "arrows",
-    "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "/home/amine-halhali/Polytech/C/projet_c/Makefile",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "org.rust.first.attach.projects": "true",
-    "settings.editor.selected.configurable": "preferences.lookFeel",
-    "to.speed.mode.migration.done": "true",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Makefile Target.$(BUILD_DIR).executor&quot;: &quot;Run&quot;,
+    &quot;Makefile Target.Unnamed.executor&quot;: &quot;Run&quot;,
+    &quot;Makefile Target.all.executor&quot;: &quot;Run&quot;,
+    &quot;Makefile Target.clean.executor&quot;: &quot;Run&quot;,
+    &quot;Makefile Target.run.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Native Application.run.executor&quot;: &quot;Run&quot;,
+    &quot;Native Application.tower_defense.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.RadMigrateCodeStyle&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;arrows&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/amine-halhali/Polytech/C/projet_c/Makefile&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;org.rust.first.attach.projects&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/include" />
@@ -243,7 +238,7 @@
       <workItem from="1766707565630" duration="782000" />
       <workItem from="1766836114320" duration="3193000" />
       <workItem from="1767963561211" duration="3478000" />
-      <workItem from="1768148193099" duration="17074000" />
+      <workItem from="1768148193099" duration="27943000" />
     </task>
     <task id="LOCAL-00001" summary="réglage compilateur sur linux">
       <option name="closed" value="true" />
@@ -277,7 +272,31 @@
       <option name="project" value="LOCAL" />
       <updated>1767967039009</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="ajout des fleches et de la fonction shootarrow">
+      <option name="closed" value="true" />
+      <created>1768165530307</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1768165530307</updated>
+    </task>
+    <task id="LOCAL-00006" summary="ajout des fleches et de la fonction shootarrow">
+      <option name="closed" value="true" />
+      <created>1768165535027</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1768165535027</updated>
+    </task>
+    <task id="LOCAL-00007" summary="systeme cibles">
+      <option name="closed" value="true" />
+      <created>1768176823263</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1768176823263</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -298,6 +317,8 @@
     <MESSAGE value="réglage compilateur sur linux" />
     <MESSAGE value="réglage compilateur sur linux&#10;fin des problemes avec unit etc" />
     <MESSAGE value="réglage compilateur sur linux&#10;fin des problemes avec unit etc&#10;spawn buggé avec les unités" />
-    <option name="LAST_COMMIT_MESSAGE" value="réglage compilateur sur linux&#10;fin des problemes avec unit etc&#10;spawn buggé avec les unités" />
+    <MESSAGE value="ajout des fleches et de la fonction shootarrow" />
+    <MESSAGE value="systeme cibles" />
+    <option name="LAST_COMMIT_MESSAGE" value="systeme cibles" />
   </component>
 </project>
