@@ -8,6 +8,8 @@ typedef enum EnemyType {
     ENEMY_ORC,
     ENEMY_SLIME,
     ENEMY_GHOST,
+    ALLY_BLUE_ARCHER,
+    ALLY_RED_ARCHER,
     ALLY_BLUE_LANCER,
     ALLY_RED_LANCER,
     ALLY_BLUE_SOLDIER,
@@ -47,9 +49,9 @@ typedef struct Enemy {
     int damage;
     float speed;
     Texture2D texture;
-    Vector2 target;
+    int enemy_id;
+    Tower *player;
     double deathStartTime;
-    void* userData;
     float timer;
 } Enemy;
 

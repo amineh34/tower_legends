@@ -24,19 +24,11 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="35cb0b5c-5de0-4c55-b31d-2e5be2f5d71b" name="Changes" comment="réglage compilateur sur linux&#10;fin des problemes avec unit etc&#10;spawn buggé avec les unités">
-      <change afterPath="$PROJECT_DIR$/include/arrow.h" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/arrow.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/assets/V1/Arrow01(32x32).png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/card_system.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/card_system.o" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/game.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/game.o" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/main.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/main.o" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build/tower.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/tower.o" afterDir="false" />
+    <list default="true" id="35cb0b5c-5de0-4c55-b31d-2e5be2f5d71b" name="Changes" comment="ajout des fleches et de la fonction shootarrow">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/build/wave.o" beforeDir="false" afterPath="$PROJECT_DIR$/build/wave.o" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/include/wave.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/wave.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/card_system.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/card_system.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/game.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/arrow.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/arrow.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/wave.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/wave.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tower_defense" beforeDir="false" afterPath="$PROJECT_DIR$/tower_defense" afterDir="false" />
     </list>
@@ -243,7 +235,7 @@
       <workItem from="1766707565630" duration="782000" />
       <workItem from="1766836114320" duration="3193000" />
       <workItem from="1767963561211" duration="3478000" />
-      <workItem from="1768148193099" duration="17074000" />
+      <workItem from="1768148193099" duration="22785000" />
     </task>
     <task id="LOCAL-00001" summary="réglage compilateur sur linux">
       <option name="closed" value="true" />
@@ -277,7 +269,23 @@
       <option name="project" value="LOCAL" />
       <updated>1767967039009</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="ajout des fleches et de la fonction shootarrow">
+      <option name="closed" value="true" />
+      <created>1768165530307</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1768165530307</updated>
+    </task>
+    <task id="LOCAL-00006" summary="ajout des fleches et de la fonction shootarrow">
+      <option name="closed" value="true" />
+      <created>1768165535027</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1768165535027</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -298,6 +306,7 @@
     <MESSAGE value="réglage compilateur sur linux" />
     <MESSAGE value="réglage compilateur sur linux&#10;fin des problemes avec unit etc" />
     <MESSAGE value="réglage compilateur sur linux&#10;fin des problemes avec unit etc&#10;spawn buggé avec les unités" />
-    <option name="LAST_COMMIT_MESSAGE" value="réglage compilateur sur linux&#10;fin des problemes avec unit etc&#10;spawn buggé avec les unités" />
+    <MESSAGE value="ajout des fleches et de la fonction shootarrow" />
+    <option name="LAST_COMMIT_MESSAGE" value="ajout des fleches et de la fonction shootarrow" />
   </component>
 </project>
