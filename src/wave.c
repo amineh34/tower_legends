@@ -1,6 +1,7 @@
 #include "wave.h"
 #include "game.h"
 #include "card_system.h"
+#include "player.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -125,7 +126,7 @@ static int waveIndex = 0;
 static int waveSpawning = false;
 
 static int enemyCapacity = 2000;
-static int enemiesPerWave = 3;
+static int enemiesPerWave = 20;
 static int spawnedThisWave = 0;
 static int enemy_vivant = 0;
 
@@ -158,25 +159,57 @@ void UnloadEnemyTextures(){
     }
 }
 
+
+
 int SelectTargetEnemy(Enemy* e) {
     for (int i = 0; i < enemyCapacity; i++) {
         Enemy* other = &enemies[i];
         if (other == e || !other->alive || other->state == ENEMY_DYING) continue;
-
+        if (other->type == e->type) continue;
         // Calculer la distance entre les centres des ennemis
-        Vector2 diff = { e->position.x - other->position.x, e->position.y - other->position.y };
-        float centerDistSq = diff.x * diff.x + diff.y * diff.y;
+        if (e->alive && other->alive) {
+            Vector2 diff = { e->position.x - other->position.x, e->position.y - other->position.y };
+            float centerDistSq = diff.x * diff.x + diff.y * diff.y;
+            printf("%f \n",centerDistSq);
 
-        if (centerDistSq < 200) {
-            e->enemy_id = other->id;
-            return 1;
+            if (centerDistSq < 160000) {
+                e->enemy_id = other->id;
+                return 1;
+            }
         }
-    }
+        }
+
     return 0;
 }
 
+void AttackArcher(Enemy *e) {
+    if (SelectTargetEnemy(e)) {
+        e->state = ENEMY_ATTACK01;
+        e->texture = enemyTextures[e->type][e->state];
+        if (3 == ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state]) {
+            ShootArrow(e,Enemy_GetById(e->enemy_id));
+            e->timer ++;
+        }
+    }else {
+        e->state = ENEMY_IDLE;
+        e->texture = enemyTextures[e->type][e->state];
+    }
+}
+
+
 void SelectTargetTower(Enemy* e) {
     if (!e || !e->alive) return;
+    Player* cible = e->player ? GetPlayer1() : GetPlayer2();
+    for (int i=0; i<MAX_TOWERS; i++) {
+        Tower *tower = GetPlayerTower(cible, i);
+        if (tower == NULL)continue;
+        if (tower->active) {
+            e->cible = tower;
+        }
+    }
+    if (e->cible == NULL) {
+        e->cible = GetKingTower(cible);
+    }
 }
 
 
@@ -218,6 +251,8 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->damage = 0;
     e->speed = 1;
     e->texture = enemyTextures[t][ENEMY_WALKING];
+    e->cible = NULL;
+    e->player = GetRandomValue(0, 1);
     e->deathStartTime = 0;
     e->timer = 0.0f;
 }
@@ -297,13 +332,12 @@ void Wave_Update() {
 }
 
 void Enemy_Update(Enemy *e){
-    if (e->type == ALLY_RED_ARCHER || ALLY_RED_ARCHER == e->type) {
-        SelectTargetEnemy(e);
-        ArcherAttack(e);
+    if (e->type == ALLY_RED_ARCHER || ALLY_BLUE_ARCHER == e->type) {
+        AttackArcher(e);
         return;
-    }else {
-        SelectTargetTower(e);
     }
+    SelectTargetTower(e);
+
     switch(e->state){
         case ENEMY_WALKING:
             Enemy_Move(e);
@@ -331,15 +365,19 @@ void Enemy_Draw(void) {
 
     for (int i = 0; i < enemyCapacity; ++i) {
         Enemy* e = &enemies[i];
-        e->timer += GetFrameTime()*3;
+        e->timer += GetFrameTime()*5;
         if (e->alive){
             int dim = enemyTypeTextureSquareDimentions[e->type];
             int frameIndex = ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state];
             Rectangle source = (Rectangle){ frameIndex * dim, e->state * dim, dim, dim };
             Rectangle dest = (Rectangle){ e->position.x, e->position.y, 100*2, 100*2 };
             Enemy *target = Enemy_GetById(e->enemy_id);
-            if (target == NULL) continue;
-            if (target->position.x < e->position.x) source.width = -source.width;
+            if (target == NULL && e->cible ==NULL) continue;
+            if (target == NULL) {
+                if (e->cible->position.x< e->position.x) source.width = -source.width;
+            }else if (e->cible == NULL) {
+                if (target->position.x < e->position.x) source.width = -source.width;
+            }
             DrawTexturePro(e->texture, source, dest, (Vector2){dim,dim}, 0, WHITE);
         }
     }
@@ -351,7 +389,7 @@ void Enemy_Move(Enemy *e) {
     float dt = GetFrameTime();
 
     // Calculer la direction vers la cible
-    Enemy *target = Enemy_GetById(e->enemy_id);
+    Tower *target = e->cible;
     if (target==NULL) return;
     Vector2 dir = { target->position.x- e->position.x, target->position.y - e->position.y };
     float distSq = dir.x * dir.x + dir.y * dir.y;
@@ -440,18 +478,6 @@ Enemy *Enemy_GetById(int id) {
     }
 }
 
-void ArcherAttack(Enemy *e) {
-    if (SelectTargetEnemy(e)) {
-        e->state = ENEMY_ATTACK01;
-        e->texture = enemyTextures[e->type][e->state];
-        if (2 == ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state]) {
-            ShootArrow(e,Enemy_GetById(e->enemy_id));
-        }
-    }else {
-        e->state = ENEMY_IDLE;
-        e->texture = enemyTextures[e->type][e->state];
-    }
-}
 
 
 

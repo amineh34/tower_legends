@@ -50,7 +50,8 @@ typedef struct Enemy {
     float speed;
     Texture2D texture;
     int enemy_id;
-    Tower *player;
+    Tower *cible;
+    int player;
     double deathStartTime;
     float timer;
 } Enemy;
