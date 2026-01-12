@@ -8,6 +8,7 @@ To make it easy for you to get started with GitLab, here's a list of recommended
 
 Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 <<<<<<< HEAD
 Mais attention, celui-ci change en fonction du temps 🎃🧑‍🎄
@@ -33,6 +34,27 @@ git push -uf origin main
 
 ## Collaborate with your team
 
+=======
+
+## Add your files
+
+- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
+- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+
+```
+cd existing_repo
+git remote add origin https://gitlab.polytech.umontpellier.fr/projet_r_capybara/projet_c.git
+git branch -M main
+git push -uf origin main
+```
+
+## Integrate with your tools
+
+- [ ] [Set up project integrations](https://gitlab.polytech.umontpellier.fr/projet_r_capybara/projet_c/-/settings/integrations)
+
+## Collaborate with your team
+
+>>>>>>> parent of b9e46ff (Merge branch 'main' into arrows)
 =======
 
 ## Add your files
