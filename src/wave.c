@@ -3,16 +3,14 @@
 #include "card_system.h"
 #include "tower.h"
 #include "player.h"
+#include "arrow.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include "arrow.h"
-#include "arrow.h"
 #include <raylib.h>
 #include <float.h>
 #include <stdio.h>
 
-const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
 const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
     { 6,6,4,4,6,8 }, // Orc
     { 8,8,10,4,6,8},  // Slime
@@ -26,7 +24,6 @@ const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
 
 };
 
-const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
 const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
     100, // Orc
     96, // Slime
@@ -215,17 +212,6 @@ void SelectTargetTower(Enemy* e) {
     if (e->cible == NULL) {
         e->cible = GetKingTower(cible);
     }
-    Player* cible = e->player ? GetPlayer1() : GetPlayer2();
-    for (int i=0; i<MAX_TOWERS; i++) {
-        Tower *tower = GetPlayerTower(cible, i);
-        if (tower == NULL)continue;
-        if (tower->active) {
-            e->cible = tower;
-        }
-    }
-    if (e->cible == NULL) {
-        e->cible = GetKingTower(cible);
-    }
 }
 
 
@@ -279,8 +265,8 @@ void InitWave() {
         LoadEnemyTextures();
         waveIndex = 1;
     }  
-    }  
-    if (!enemies) return;
+
+    if(!enemies) return;
     return;
 }
 
@@ -335,7 +321,6 @@ void Wave_Update() {
     if (waveSpawning && spawnTimer >= spawnIntervalBetween) {
         spawnTimer = 0.0f;
         EnemyType t = (EnemyType)(rand()% 3);
-        EnemyType t = (EnemyType)(rand()% 3);
 
         SpawnOne(t);
         spawnedThisWave++;
@@ -360,13 +345,6 @@ void Enemy_Update(Enemy *e){
         return;
     }
     SelectTargetTower(e);
-
-    if (e->type == ALLY_RED_ARCHER || ALLY_BLUE_ARCHER == e->type) {
-        AttackArcher(e);
-        return;
-    }
-    SelectTargetTower(e);
-
     switch(e->state){
         case ENEMY_WALKING:
             Enemy_Move(e);
@@ -384,7 +362,6 @@ void Enemy_Update(Enemy *e){
             break;
         case ENEMY_IDLE:
             break;
-        default:    
         default:    
             break;
     }
@@ -419,9 +396,6 @@ void Enemy_Move(Enemy *e) {
     float dt = GetFrameTime();
 
     // Calculer la direction vers la cible
-    Tower *target = e->cible;
-    if (target==NULL) return;
-    Vector2 dir = { target->position.x- e->position.x, target->position.y - e->position.y };
     Tower *target = e->cible;
     if (target==NULL) return;
     Vector2 dir = { target->position.x- e->position.x, target->position.y - e->position.y };
