@@ -5,6 +5,8 @@
 #include "start.h"
 #include <stddef.h>
 
+#include "wave.h"
+
 
 extern GameState gameState;
 
@@ -31,6 +33,10 @@ void UpdateGameOver(){
     //si on appuye sur ENTER on reviens sur le menu
     if (IsKeyPressed(KEY_ENTER)){
         gameState= STATE_MENU;
+        ResetPlayer(GetPlayer1());
+        ResetPlayer(GetPlayer2());
+        ResetWave();
+        InitGame();
         return;
     }
     //si on appuye sur X on quitte le jeu

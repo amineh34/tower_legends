@@ -4,7 +4,7 @@
 #include <raylib.h>
 #include "tower.h"
 
-#define MAX_TOWERS 6
+#define MAX_TOWERS 7
 #define STARTING_GOLD 300
 #define STARTING_LIVES 500
 

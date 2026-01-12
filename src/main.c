@@ -57,6 +57,7 @@ int main() {
     else if (gameState == STATE_GAME_OVER) {
         UpdateGameOver();
         DrawGameOver();
+        gameState == STATE_MENU;
     }
 
 

@@ -1,12 +1,19 @@
 #pragma once
-#include <stdbool.h>
 #include <raylib.h>
 #include "tower.h"
 #include "player.h"
+#include "card_system.h"
 
 typedef enum EnemyType {
     ENEMY_ORC,
     ENEMY_SLIME,
+    ENEMY_GHOST,
+    ALLY_BLUE_ARCHER,
+    ALLY_RED_ARCHER,
+    ALLY_BLUE_LANCER,
+    ALLY_RED_LANCER,
+    ALLY_BLUE_SOLDIER,
+    ALLY_RED_SOLDIER,
     ENEMY_TYPE_COUNT
 } EnemyType;
 
@@ -39,12 +46,13 @@ typedef struct Enemy {
     Vector2 spawnPosition;
     float hp;
     float maxHp;
-    int damage;
+    float damage;
     float speed;
     Texture2D texture;
-    Vector2 target;
+    int enemy_id;
+    Tower *cible;
+    int player;
     double deathStartTime;
-    void* userData;
     float timer;
 } Enemy;
 
@@ -55,10 +63,11 @@ extern float waveIntervalTime;
 
 void InitWave();
 void SpawnOne(EnemyType type);
+void SpawnOneUnit(CardType type_card,int couleur , Vector2 pos);
 void Wave_Update(void);
 void UnloadEnemyTextures(void);
 void Enemy_Draw(void);
-Enemy* Enemy_GetById(int id);
+Enemy *Enemy_GetById(int id);
 void Enemy_Damage(Enemy* e, float amount);
 void Enemy_Kill(Enemy* e);
 void Enemy_SetTarget(Enemy* e, Tower* target);
@@ -67,7 +76,8 @@ Rectangle EnemyHitbox(Enemy* e);
 void UnloadEnemyTextures(void);
 void Enemy_Update(Enemy *e);
 void Enemy_Move(Enemy *e);
-void Enemyattack(Enemy *e);
+void Enemyattack(Enemy *e);  
 void EnemyDie(Enemy *e);
+void ResetWave();
 
 
