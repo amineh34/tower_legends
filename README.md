@@ -9,10 +9,9 @@ Bienvenue dans **Tower Defense**, un jeu de défense attaque où vous devez déf
 ##  Aperçu du Jeu
 **Le champ de bataille**
 
-![Map du jeu](assets/textures/apercu.png)
-
 Mais attention, celui-ci change en fonction du temps 🎃🧑‍🎄
 
+![Map du jeu](assets/textures/apercu.png)
 
 ### Pré-requis
 * Langage C
