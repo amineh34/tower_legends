@@ -335,6 +335,10 @@ void SpawnOneUnit(CardType type_card,int couleur , Vector2 pos) {
     InitEnemy(e, type, pos);
 }
 
+int GetWaveIndex(void) {
+    return waveIndex;
+}
+
 void Wave_Update() {
 
     if (!enemies) return;

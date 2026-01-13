@@ -79,6 +79,7 @@ void Enemy_Move(Enemy *e);
 void Enemyattack(Enemy *e);  
 void EnemyDie(Enemy *e);
 void ResetWave();
+int GetWaveIndex(void);
 
 
 
