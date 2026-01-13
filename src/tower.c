@@ -114,7 +114,6 @@ void DrawTower(Tower* tower, Color tint) {
            Rectangle src = { 0, 0, (float)tower->texture.width, (float)tower->texture.height };
            
            Rectangle dest ;
-            // Choix 1: taille native
             if (tower->type == TOWER_ARCHER) { // Ajustement spécifique pour la Tour Archer
                 dest = (Rectangle) { tower->position.x, tower->position.y, src.width*1.9, src.height*1.9 };
             } else {
