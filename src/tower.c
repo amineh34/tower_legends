@@ -102,19 +102,31 @@ void UpdateTower(Tower* tower, float deltaTime){
 void DrawTower(Tower* tower, Color tint) {
     if (!tower ->active) return;
 
-    //On dessine ici la texture
-    if (tower ->texture.id > 0) {
+    if (tower->type == TOWER_KING){
         Vector2 drawPos = {
-            tower -> position.x - tower -> texture.width / 2, // la texture est centré sur la position de la tour
-            tower -> position.y - tower -> texture.height / 2
+            tower -> position.x -tower -> texture.width / 2, // la texture est centré sur la position de la tour
+            tower->position.y -tower -> texture.height / 2
         };
-        DrawTextureV(tower->texture, drawPos, tint);
-    } else {
-        // si texture pas chargé on dessine un cercle
-        float radius = tower->type == TOWER_KING ? 40 : 25; // verifie si le type c'est la tour de Roi a ce moment rayon de 40 sinon 25
-        DrawCircleV(tower -> position, radius, tint);
-        DrawCircleLines(tower -> position.x, tower -> position.y, radius, BLACK);
+        DrawTextureV(tower->texture,drawPos,tint);
+    }else {
+        if (tower ->texture.id > 0) {
+            Vector2 drawPos = {
+                tower -> texture.width / 2, // la texture est centré sur la position de la tour
+                tower -> texture.height / 2
+            };
+            Rectangle source = (Rectangle){0,0,72,130};
+            Rectangle dest = (Rectangle){ tower->position.x, tower->position.y, 144, 260 };
+
+            DrawTexturePro(tower->texture,source,dest,drawPos,0, tint);
+        } else {
+            // si texture pas chargé on dessine un cercle
+            float radius = tower->type == TOWER_KING ? 40 : 25; // verifie si le type c'est la tour de Roi a ce moment rayon de 40 sinon 25
+            DrawCircleV(tower -> position, radius, tint);
+            DrawCircleLines(tower -> position.x, tower -> position.y, radius, BLACK);
+        }
     }
+    //On dessine ici la texture
+
 }
 
 //Dessiner la barre de vie de la tour
@@ -134,23 +146,12 @@ void DrawTowerHealthBar(Tower* tower) {
     // CAS 1 : C'est la TOUR DU ROI (On garde tes réglages qui marchent)
     if (tower->type == TOWER_KING) {
         barX = tower->position.x - barWidth / 2.0f;
-        barY = tower->position.y - 130; 
+        barY = tower->position.y - 130;
     }
     // CAS 2 : C'est une TOUR NORMALE (Archer/Canon) -> On applique une correction
     else {
-        // CORRECTION VISUELLE :
-        // Si la barre est trop à droite, on met un nombre négatif (ex: -15)
-        float correctionX = -15.0f; 
-        
-        // On centre la barre + la correction
-        barX = (tower->position.x - barWidth / 2.0f) + correctionX;
-
-        // Calcul de la hauteur pour coller au toit de l'image
-        float halfHeight = 25.0f; 
-        if (tower->texture.id > 0) {
-            halfHeight = tower->texture.height / 2.0f;
-        }
-        barY = tower->position.y - halfHeight - 10 - barHeight;
+        barX = (tower->position.x - barWidth *1.65f);
+        barY = tower->position.y - barHeight *1.65f;
     }
 
     // --- DESSIN ---
