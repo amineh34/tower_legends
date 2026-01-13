@@ -31,6 +31,8 @@ static Texture2D towerKingTextureP1;
 static Texture2D towerKingTextureP2;
 static bool towerKingTextureLoaded = false;
 
+static int maptype = 1;
+
 // creation des variables des joueurs
 static Player player1;
 static Player player2;
@@ -211,13 +213,31 @@ void UpdateGame(void) {
         }
     }
     // On récupère les deux joueurs
+    if (waveIndex==3 && maptype==1) {
+        UnloadTexture(mapTexture);
+        UnloadMusicStream(gameMusic);
+        gameMusic = LoadMusicStream("assets/sounds/noelmusic.mp3");
+        PlayMusicStream(gameMusic);
+        SetMusicVolume(gameMusic, sliderMusicVol); // utiliser la variable du header menu.h
+        musicLoaded = true;
+        mapTexture = LoadTexture("assets/map/mapneige.png");
+        maptype = 2;
+    }
+    if (waveIndex==5 && maptype==2) {
+        UnloadMusicStream(gameMusic);
+        UnloadTexture(mapTexture);
+        gameMusic = LoadMusicStream("assets/sounds/scarysong.mp3");
+        PlayMusicStream(gameMusic);
+        musicLoaded = true;
+        mapTexture = LoadTexture("assets/map/maphalloween.png");
+        maptype =3;
+    }
     Player* p1 = GetPlayer1();
     Player* p2 = GetPlayer2();
     //si l'un perds la partie se términe
     if (!p1->isAlive  || !p2->isAlive){
         InitGameOver();
         extern GameState gameState;
-        printf("HEYHEYEHYEHEYHEYEHYEHYE");
         gameState = STATE_GAME_OVER;
         return;
     }

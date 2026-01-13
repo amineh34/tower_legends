@@ -124,10 +124,10 @@ Vector2 spawnPoints[2] = {
 };
 
 
-static int waveIndex = 0;
+int waveIndex = 0;
 static int waveSpawning = false;
 
-static int enemyCapacity = 2000;
+static int enemyCapacity = 300;
 static int enemiesPerWave = 5;
 static int spawnedThisWave = 0;
 static int enemy_vivant = 0;
@@ -168,9 +168,11 @@ int SelectTargetEnemy(Enemy* e) {
 
     bool jeSuisBleu = (e->type == ALLY_BLUE_ARCHER || e->type == ALLY_BLUE_LANCER || e->type == ALLY_BLUE_SOLDIER);
     bool jeSuisRouge = (e->type == ALLY_RED_ARCHER || e->type == ALLY_RED_SOLDIER || e->type == ALLY_RED_LANCER);
+    int start = e->id % enemyCapacity;
 
     for (int i = 0; i < enemyCapacity; i++) {
-        Enemy* other = &enemies[i];
+        int index = (start + i) % enemyCapacity;
+        Enemy* other = &enemies[index];
         if (other == e || !other->alive || other->state == ENEMY_DYING) continue;
 
         // des verifications
@@ -211,8 +213,9 @@ void AttackArcher(Enemy *e) {
             e->timer ++;
         }
     }else {
-        e->state = ENEMY_IDLE;
+        e->state = ENEMY_WALKING;
         e->texture = enemyTextures[e->type][e->state];
+        Enemy_Move(e);
     }
 }
 
@@ -238,14 +241,17 @@ void SelectTargetTower(Enemy* e) {
 
     for (int i = 0; i < MAX_TOWERS; i++) {
         Tower *tower = GetPlayerTower(ciblePlayer, i);
+        float dist = 100000;
+        float distnew;
         if (tower != NULL && tower->active) {
-            e->cible = tower;
-            break; // On attaque la première tour trouvée
-        }
-    }
+            distnew = sqrt(tower->position.x * tower->position.x + tower->position.y * tower->position.y);
+            if (distnew<dist) {
 
-    if (e->cible == NULL) {
-        e->cible = GetKingTower(ciblePlayer);
+                dist = distnew;
+                e->cible = tower;
+            }
+
+        }
     }
 }
 
@@ -479,7 +485,6 @@ void Enemy_Move(Enemy *e) {
     for (int i = 0; i < enemyCapacity; i++) {
         Enemy* other = &enemies[i];
         if (other == e || !other->alive || other->state == ENEMY_DYING) continue;
-        if (other->type == ALLY_RED_ARCHER || ALLY_BLUE_ARCHER == other->type) continue;
 
         // Calculer la distance entre les centres des ennemis
         Vector2 diff = { e->position.x - other->position.x, e->position.y - other->position.y };

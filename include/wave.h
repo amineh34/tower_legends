@@ -57,6 +57,7 @@ typedef struct Enemy {
 } Enemy;
 
 
+extern int waveIndex;
 extern Vector2 spawnTop;
 extern Vector2 spawnBottom;
 extern float waveIntervalTime;
