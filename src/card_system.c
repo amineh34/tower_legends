@@ -17,20 +17,19 @@ void DrawTowerPlacementIndicator(CardDeck* deck);
 
 // Positions fixes pour les tours de chaque joueur
 static Vector2 player1TowerSpots[6] = {
-    {300, 300}, {300, 400}, 
-    {400, 300}, {400, 400},
-    {500, 300}, {500, 400}
+    {250, 380}, {250, 200}, 
+    {350, 380}, {350, 200}, 
+    {450, 380}, {450, 200}   
 };
 static Vector2 player2TowerSpots[6] = {
-    {1030, 300}, {1030, 400}, 
-    {1130, 300}, {1130, 400},
-    {1230, 300}, {1230, 400} 
+    {980, 380}, {980, 200}, 
+    {1080, 380}, {1080, 200},
+    {1180, 380}, {1180, 200} 
 };
 
 // Index de la position sélectionnée pour chaque joueur (0 = J1, 1 = J2)
 static int selectedTowerSpotIndex[2] = {0, 0}; 
 
-// --- DONNÉES DES CARTES (Code 2) ---
 
 static const struct {
     const char* name;
@@ -244,7 +243,6 @@ bool HasCardSelected(CardDeck* deck) {
     return deck->selectedCardIndex != -1;
 }
 
-// --- UPDATE (Fusion : Gestion Placement d'abord, puis Navigation) ---
 
 void UpdateCardDeck(CardDeck* deck, Player* player) {
     if (!player->isAlive) return;
@@ -283,7 +281,7 @@ void UpdateCardDeck(CardDeck* deck, Player* player) {
         return; // On bloque la navigation normale pendant le placement
     }
     
-    // --- B. MODE NAVIGATION (Base Code 2) ---
+    // --- B. MODE NAVIGATION ---
 
     // Pour les commandes du Joueur 1
     if (deck->playerID == 0) {
@@ -477,7 +475,9 @@ bool TryPlaceTowerFromCard(CardDeck* deck, Player* player, Texture2D towerTextur
     return false;
 }
 
+
 void DrawTowerPlacementIndicator(CardDeck* deck) {
+    // 1. Vérifications de base
     if (!HasCardSelected(deck)) return;
 
     Card* card = &deck->cards[deck->selectedCardIndex];
@@ -488,21 +488,25 @@ void DrawTowerPlacementIndicator(CardDeck* deck) {
 
     if (idx < 0 || idx >= 6) return;
 
+    // 2. Récupération de la position
     Vector2* spots = (playerIdx == 0) ? player1TowerSpots : player2TowerSpots;
     Vector2 pos = spots[idx];
 
-    Texture2D towerSprite = card->assetTexture;
-
-    if (towerSprite.id > 0) {
-        Vector2 drawPos = { 
-            pos.x - (towerSprite.width / 2.0f), 
-            pos.y - (towerSprite.height / 2.0f) 
-        };
-        DrawTextureV(towerSprite, drawPos, WHITE); 
-    } else {
-        DrawCircleV(pos, 20, RED); 
-    }
+    // 3. CRÉATION D'UNE "FAUSSE" TOUR TEMPORAIRE
+    // On crée une structure Tower vide juste pour la passer à la fonction de dessin
+    Tower previewTower = {0}; 
     
-    // Petit cercle vert pour confirmer la position
+    // On remplit les infos vitales pour DrawTower
+    previewTower.active = true;         // Important, sinon DrawTower ne dessine rien !
+    previewTower.type = card->towerType; // Pour savoir si c'est Roi ou Autre
+    previewTower.position = pos;        // La position du curseur
+    previewTower.texture = card->assetTexture; // L'image chargée dans la carte
+
+    // 4. APPEL DE LA FONCTION DE TOWER.C
+    // On utilise une couleur un peu transparente (Fade) pour montrer que c'est un "fantôme"
+    // Si tu la veux totalement opaque, remplace "Fade(WHITE, 0.7f)" par "WHITE"
+    DrawTower(&previewTower, Fade(WHITE, 0.7f));
+
+    // 5. Indicateur de sélection au sol (le cercle vert)
     DrawCircleLines(pos.x, pos.y, 25, GREEN);
 }
