@@ -249,6 +249,7 @@ void SpawnOneUnit(CardType type_card,int couleur , Vector2 pos) {
     InitEnemy(e, type, pos);
     SelectTarget(e);
     enemy_vivant++;
+    ShootArrow(Enemy_GetById(1),Enemy_GetById(2));
 }
 
 void Wave_Update() {

@@ -118,24 +118,50 @@ void DrawTower(Tower* tower, Color tint) {
 }
 
 //Dessiner la barre de vie de la tour
+// À mettre dans src/tower.c
+
 void DrawTowerHealthBar(Tower* tower) {
-    if (!tower -> active ) return;
+    if (!tower->active) return;
 
     float healthPercent = tower->health / tower->maxHealth;
+    float barWidth = 60.0f;
+    float barHeight = 8.0f;
+    float barX = 0;
+    float barY = 0;
 
-    float barWidth = 60;
-    float barHeight = 8;
-    float barX = tower->position.x - barWidth/2;
-    float barY = tower ->position.y - 130; //on se place 130px au dessus de la tour
+    // --- LOGIQUE DE POSITIONNEMENT ---
+    
+    // CAS 1 : C'est la TOUR DU ROI (On garde tes réglages qui marchent)
+    if (tower->type == TOWER_KING) {
+        barX = tower->position.x - barWidth / 2.0f;
+        barY = tower->position.y - 130; 
+    }
+    // CAS 2 : C'est une TOUR NORMALE (Archer/Canon) -> On applique une correction
+    else {
+        // CORRECTION VISUELLE :
+        // Si la barre est trop à droite, on met un nombre négatif (ex: -15)
+        float correctionX = -15.0f; 
+        
+        // On centre la barre + la correction
+        barX = (tower->position.x - barWidth / 2.0f) + correctionX;
 
-    DrawRectangle(barX, barY, barWidth, barHeight, DARKGRAY); // fond gris pour la barre de vie non remplit pour le moment
+        // Calcul de la hauteur pour coller au toit de l'image
+        float halfHeight = 25.0f; 
+        if (tower->texture.id > 0) {
+            halfHeight = tower->texture.height / 2.0f;
+        }
+        barY = tower->position.y - halfHeight - 10 - barHeight;
+    }
 
-    Color healthColor = GREEN; //full vie -> vert 
-    if (healthPercent < 0.3f) healthColor = RED; // en dessous de 30% la vie devient rouge
-    else if (healthPercent < 0.6f) healthColor = ORANGE; // entre 60 et 30% vie -> orange
-    // On dessine la barre de santé
-    DrawRectangle(barX, barY, barWidth * healthPercent, barHeight, healthColor);
-    DrawRectangleLines(barX, barY, barWidth, barHeight, BLACK);
+    // --- DESSIN ---
+    DrawRectangle((int)barX, (int)barY, (int)barWidth, (int)barHeight, DARKGRAY);
+
+    Color healthColor = GREEN;
+    if (healthPercent < 0.3f) healthColor = RED;
+    else if (healthPercent < 0.6f) healthColor = ORANGE;
+
+    DrawRectangle((int)barX, (int)barY, (int)(barWidth * healthPercent), (int)barHeight, healthColor);
+    DrawRectangleLines((int)barX, (int)barY, (int)barWidth, (int)barHeight, BLACK);
 }
 
 //Dessin de la range d'une tour 
