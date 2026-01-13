@@ -339,39 +339,47 @@ void Wave_Update() {
 
     if (!enemies) return;
     float dt = GetFrameTime();
-    if (enemy_vivant <= 0 && !waveSpawning && wavetimer>waveInterval) {
-        printf("Wave %d completed!\n", waveIndex);
-        waveIndex++;
-        enemiesPerWave += 2; // Augmente le nombre d'ennemis par vague
-        waveSpawning = true;
-        spawnedThisWave = 0;
-        enemy_vivant = 0;
-    }else if (enemy_vivant <= 0 && !waveSpawning){
-        wavetimer += dt;
-    }
+    if (enemy_vivant <= 0 && !waveSpawning) {
+        wavetimer += dt; // On incrémente le timer d'attente
 
-    spawnTimer += dt;
+        if (wavetimer > waveInterval) {
+            printf("Wave %d completed!\n", waveIndex);
+
+            waveIndex++;            // Nouvelle vague
+            enemiesPerWave += 2;    // Plus d'ennemis
+            waveSpawning = true;    // On active le spawn
+            spawnedThisWave = 0;    // On reset le compteur d'apparition
+            enemy_vivant = 0;
+            wavetimer = 0.0f;       // On remet le timer à 0 pour la prochaine fois
+        }
+    }
+        spawnTimer += dt;
+
+
 
     if (waveSpawning && spawnTimer >= spawnIntervalBetween) {
-        spawnTimer = 0.0f;
-        EnemyType t = (EnemyType)(rand()% 3);
-
-        SpawnOne(t);
-        spawnedThisWave++;
-
-        if (spawnedThisWave >= enemiesPerWave || spawnedThisWave >= enemyCapacity) {
-            spawnedThisWave = 0;
+        spawnTimer =0.0f;
+        if (spawnedThisWave < enemiesPerWave && spawnedThisWave < enemyCapacity) {
+            EnemyType t = (EnemyType)(rand() % 3); // Orc, Slime ou Ghost
+            SpawnOne(t);
+            spawnedThisWave++;
+        }
+        else {
+            // on arrête de faire spawn
             waveSpawning = false;
-            wavetimer = 0;
+
         }
     }
 
     for (int i = 0; i < enemyCapacity; ++i) {
         Enemy* e = &enemies[i];
         if(!enemies)continue;
-        Enemy_Update(e);
+        if (e->alive || e->state == ENEMY_DYING) {
+            Enemy_Update(e);
+        }
     }
 }
+
 
 void Enemy_Update(Enemy *e){
     if (e->type == ALLY_RED_ARCHER || ALLY_BLUE_ARCHER == e->type) {
@@ -519,14 +527,23 @@ void Enemyattack(Enemy *e){
     }
 }
 
-void EnemyDie(Enemy *e){
-    if ((int)(e->timer-e->deathStartTime) % enemyTypeFramesPerState[e->type][e->state] == enemyTypeFramesPerState[e->type][e->state]-1){
+void EnemyDie(Enemy *e) {
+
+    int framesTotal = enemyTypeFramesPerState[e->type][e->state];
+    if ((e->timer - e->deathStartTime) >= framesTotal) {
+
         if (e->alive) {
-            e->alive = false;
-            enemy_vivant--;
-            e->deathStartTime=0;
+            e->alive = false; // L'ennemi est officiellement mort
+
+
+
+            if (e->type < 3) {
+                enemy_vivant--;
+            }
+            e->deathStartTime = 0;
+            // Récompense en or
             Player* cible = e->player ? GetPlayer1() : GetPlayer2();
-            AddGold(cible,20);
+            AddGold(cible, 20);
         }
     }
 }
@@ -544,11 +561,23 @@ Enemy *Enemy_GetById(int id) {
 }
 
 void ResetWave() {
-    free(enemies);
-    waveIndex =0;
+    if (enemies != NULL) {
+        free(enemies);
+        enemies = NULL;
+    }
+
+
+    waveIndex = 0;
+    waveSpawning = false;
+    enemiesPerWave = 5;
+    spawnedThisWave = 0;
+    enemy_vivant = 0;
+    wavetimer = 15.0f;
+    spawnTimer = 0.0f;
+    nextEnemyId = 1;
+
+    printf("Wave system fully reset.\n");
 }
-
-
 
 
 
