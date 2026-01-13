@@ -2,6 +2,7 @@
 #include "game.h"
 #include "player.h"
 #include <stdio.h>
+#include <string.h>
 
 //Les stats pour chaque type de tour
 static const TowerStats towerStatsBase[TOWER_TYPE_COUNT] = {
@@ -110,14 +111,18 @@ void DrawTower(Tower* tower, Color tint) {
         DrawTextureV(tower->texture,drawPos,tint);
     }else {
         if (tower ->texture.id > 0) {
-            Vector2 drawPos = {
-                tower -> texture.width / 2, // la texture est centré sur la position de la tour
-                tower -> texture.height / 2
-            };
-            Rectangle source = (Rectangle){0,0,72,130};
-            Rectangle dest = (Rectangle){ tower->position.x, tower->position.y, 144, 260 };
+           Rectangle src = { 0, 0, (float)tower->texture.width, (float)tower->texture.height };
+           
+           Rectangle dest ;
+            // Choix 1: taille native
+            if (tower->type == TOWER_ARCHER) { // Ajustement spécifique pour la Tour Archer
+                dest = (Rectangle) { tower->position.x, tower->position.y, src.width*1.9, src.height*1.9 };
+            } else {
+                dest = (Rectangle) { tower->position.x, tower->position.y, src.width, src.height };
+            }
 
-            DrawTexturePro(tower->texture,source,dest,drawPos,0, tint);
+            Vector2 origin = { dest.width / 2.0f, dest.height / 2.0f };
+            DrawTexturePro(tower->texture, src, dest, origin, 0.0f, tint);
         } else {
             // si texture pas chargé on dessine un cercle
             float radius = tower->type == TOWER_KING ? 40 : 25; // verifie si le type c'est la tour de Roi a ce moment rayon de 40 sinon 25
@@ -143,16 +148,21 @@ void DrawTowerHealthBar(Tower* tower) {
 
     // --- LOGIQUE DE POSITIONNEMENT ---
     
-    // CAS 1 : C'est la TOUR DU ROI (On garde tes réglages qui marchent)
+    // TOUR DU ROI
     if (tower->type == TOWER_KING) {
         barX = tower->position.x - barWidth / 2.0f;
         barY = tower->position.y - 130;
     }
-    // CAS 2 : C'est une TOUR NORMALE (Archer/Canon) -> On applique une correction
-    else {
-        barX = (tower->position.x - barWidth *1.65f);
-        barY = tower->position.y - barHeight *1.65f;
+    // si c'est une tour archer
+    if (tower -> type == TOWER_ARCHER || tower -> type == TOWER_CANNON) {
+        barX = (tower->position.x - barHeight - 22);
+        barY = tower->position.y - barHeight *9;
+    }// si c'est une tour canon
+    if (tower -> type == TOWER_CANNON) {
+        barX = (tower->position.x - barHeight - 27);
+        barY = tower->position.y - barHeight *7;
     }
+
 
     // --- DESSIN ---
     DrawRectangle((int)barX, (int)barY, (int)barWidth, (int)barHeight, DARKGRAY);

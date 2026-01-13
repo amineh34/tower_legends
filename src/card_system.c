@@ -1,6 +1,6 @@
 #include "card_system.h"
 #include <stdio.h>
-
+#include <string.h>
 #include "arrow.h"
 #include "wave.h"
 
@@ -60,13 +60,13 @@ static const struct {
         .name = "Tour Archer",
         .cost = 100,
         .contentType = CARD_CONTENT_TOWER,
-        .texturePath = "assets/V1/batiment/blue/ArcherTower.png"
+        .texturePath = "assets/textures/cards/CarteArcherTowerBlue.png"
     },
     {
         .name = "Tour Cannon",
         .cost = 200,
         .contentType = CARD_CONTENT_TOWER,
-        .texturePath = "assets/V1/batiment/blue/CannonTower.png"
+        .texturePath = "assets/textures/cards/CarteCanonLeft.png"
     }
 };
 
@@ -123,11 +123,19 @@ void LoadCardTextures(CardDeck* deck) {
 
         // 2. Texture du bâtiment (Asset) - Code 1 (Nécessaire pour l'indicateur de placement)
         const char* assetPath = NULL;
-        if (deck->cards[i].contentType == CARD_CONTENT_TOWER) {
-            if (deck->playerID == 0) { // J1 Rouge
+        if (strcmp(deck->cards[i].name, "Tour Archer") == 0) {
+            if (deck->playerID == 0) { // J1 Blue
                 assetPath = "assets/V1/batiment/ArcherTower/niv1bluetowerarcher.png";
-            } else { // J2 Bleu
+            } else { // J2 red
                 assetPath = "assets/V1/batiment/ArcherTower/niv1redtowerarcher.png";
+            }
+        }
+
+        if (strcmp(deck->cards[i].name, "Tour Cannon") == 0) {
+            if (deck->playerID == 0) { // J1 Blue
+                assetPath = "assets/V1/batiment/CanonTower/bluecanon.png";
+            } else { // J2 red
+                assetPath = "assets/V1/batiment/CanonTower/redcanon.png";
             }
         }
 

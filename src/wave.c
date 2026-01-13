@@ -128,7 +128,7 @@ static int waveIndex = 0;
 static int waveSpawning = false;
 
 static int enemyCapacity = 2000;
-static int enemiesPerWave = 5;
+static int enemiesPerWave = 0;
 static int spawnedThisWave = 0;
 static int enemy_vivant = 0;
 
