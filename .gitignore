@@ -1,3 +1,5 @@
 /build/
 /tower_defense
 .DS_Store
+.idea
+.xml

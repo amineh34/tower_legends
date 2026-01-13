@@ -8,6 +8,8 @@ typedef enum EnemyType {
     ENEMY_ORC,
     ENEMY_SLIME,
     ENEMY_GHOST,
+    ALLY_BLUE_ARCHER,
+    ALLY_RED_ARCHER,
     ALLY_BLUE_LANCER,
     ALLY_RED_LANCER,
     ALLY_BLUE_SOLDIER,
@@ -44,12 +46,13 @@ typedef struct Enemy {
     Vector2 spawnPosition;
     float hp;
     float maxHp;
-    int damage;
+    float damage;
     float speed;
     Texture2D texture;
-    Vector2 target;
+    int enemy_id;
+    Tower *cible;
+    int player;
     double deathStartTime;
-    void* userData;
     float timer;
 } Enemy;
 
@@ -75,5 +78,7 @@ void Enemy_Update(Enemy *e);
 void Enemy_Move(Enemy *e);
 void Enemyattack(Enemy *e);  
 void EnemyDie(Enemy *e);
+void ResetWave();
+
 
 
