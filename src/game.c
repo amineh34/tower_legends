@@ -116,7 +116,7 @@ void InitGame(void) {
         InitCardDeck(&deckP2, (Vector2){900, 680}, 1); // position en bas à droite
         LoadCardTextures(&deckP2);
 
-    } 
+    }
     else {
         TraceLog(LOG_ERROR, "Impossible de charger la map !");
     }
@@ -246,17 +246,17 @@ void DrawGame(void) {
         DrawTexturePro(
             coinTexture,
             (Rectangle){0, 0, coinTexture.width, coinTexture.height},
-            (Rectangle){1045, 55, coinTexture.width * 2, coinTexture.height * 2}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){1045, 55, coinTexture.width * 2, coinTexture.height * 2},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
         DrawTexturePro(
             coinTexture,
             (Rectangle){0, 0, coinTexture.width, coinTexture.height},
-            (Rectangle){95, 55, coinTexture.width * 2, coinTexture.height * 2}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){95, 55, coinTexture.width * 2, coinTexture.height * 2},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -265,17 +265,17 @@ void DrawGame(void) {
         DrawTexturePro(
             heartTexture,
             (Rectangle){0, 0, heartTexture.width, heartTexture.height},
-            (Rectangle){1040, 15, heartTexture.width * 1.5, heartTexture.height * 1.5}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){1040, 15, heartTexture.width * 1.5, heartTexture.height * 1.5},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
         DrawTexturePro(
             heartTexture,
             (Rectangle){0, 0, heartTexture.width, heartTexture.height},
-            (Rectangle){90, 15, heartTexture.width * 1.5, heartTexture.height * 1.5}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){90, 15, heartTexture.width * 1.5, heartTexture.height * 1.5},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -284,17 +284,17 @@ void DrawGame(void) {
         DrawTexturePro(
             iconTexture,
             (Rectangle){0, 0, iconTexture.width, iconTexture.height},
-            (Rectangle){-100, -35, iconTexture.width * 1.2, iconTexture.height * 1.2}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){-100, -35, iconTexture.width * 1.2, iconTexture.height * 1.2},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
         DrawTexturePro(
             iconTexture,
             (Rectangle){0, 0, iconTexture.width, iconTexture.height},
-            (Rectangle){1070, -35, iconTexture.width * 1.2, iconTexture.height * 1.2}, 
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Rectangle){1070, -35, iconTexture.width * 1.2, iconTexture.height * 1.2},
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -303,8 +303,8 @@ void DrawGame(void) {
             iconJ1Texture,
             (Rectangle){500, 500, iconJ1Texture.width, iconJ1Texture.height},
             (Rectangle){3, 20, iconJ1Texture.width * 0.2, iconJ1Texture.height * 0.2 }, // redimensionner de 20%
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -313,8 +313,8 @@ void DrawGame(void) {
             iconJ2Texture,
             (Rectangle){0, 0, -iconJ2Texture.width, iconJ2Texture.height},
             (Rectangle){1170, 20, iconJ2Texture.width * 0.2, iconJ2Texture.height * 0.2 }, // redimensionner de 20%
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -323,8 +323,8 @@ void DrawGame(void) {
             RoiBleuTexture,
             (Rectangle){0, 0, RoiBleuTexture.width, RoiBleuTexture.height},
             (Rectangle){0, 220, RoiBleuTexture.width * 0.15, RoiBleuTexture.height * 0.15 }, // redimensionner de 20%
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }
@@ -333,8 +333,8 @@ void DrawGame(void) {
             RoiRougeTexture,
             (Rectangle){0, 0, RoiRougeTexture.width, RoiRougeTexture.height},
             (Rectangle){1160, 220, RoiRougeTexture.width * 0.15, RoiRougeTexture.height * 0.15 }, // redimensionner de 20%
-            (Vector2){0, 0}, 
-            0.0f, 
+            (Vector2){0, 0},
+            0.0f,
             WHITE
         );
     }

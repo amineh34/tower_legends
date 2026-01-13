@@ -95,7 +95,7 @@ static const char *enemyTexturePaths[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT] = {
         "assets/V1/unite/red/soldat/Warrior_Attack1.png",
         "assets/V1/unite/red/soldat/Warrior_Run.png"
     },
-    {   
+    {
         "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
         "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
         "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
@@ -103,7 +103,7 @@ static const char *enemyTexturePaths[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT] = {
         "assets/V1/unite/blue/lancer/Lancer_Right_Attack.png",
         "assets/V1/unite/blue/lancer/Lancer_Run.png"
     },
-    {   
+    {
         "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
         "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
         "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
@@ -165,21 +165,39 @@ void UnloadEnemyTextures(){
 
 
 int SelectTargetEnemy(Enemy* e) {
+
+    bool jeSuisBleu = (e->type == ALLY_BLUE_ARCHER || e->type == ALLY_BLUE_LANCER || e->type == ALLY_BLUE_SOLDIER);
+    bool jeSuisRouge = (e->type == ALLY_RED_ARCHER || e->type == ALLY_RED_SOLDIER || e->type == ALLY_RED_LANCER);
+
     for (int i = 0; i < enemyCapacity; i++) {
         Enemy* other = &enemies[i];
         if (other == e || !other->alive || other->state == ENEMY_DYING) continue;
-        if (other->type == e->type) continue;
-        // Calculer la distance entre les centres des ennemis
-        if (e->alive && other->alive) {
-            Vector2 diff = { e->position.x - other->position.x, e->position.y - other->position.y };
-            float centerDistSq = diff.x * diff.x + diff.y * diff.y;
 
-            if (centerDistSq < 160000) {
-                e->enemy_id = other->id;
-                return 1;
-            }
+        // des verifications
+        bool autreEstBleu = (other->type == ALLY_BLUE_ARCHER || other->type == ALLY_BLUE_LANCER || other->type == ALLY_BLUE_SOLDIER);
+        bool autreEstRouge = (other->type == ALLY_RED_ARCHER || other->type == ALLY_RED_SOLDIER || other->type == ALLY_RED_LANCER);
+
+
+
+        // Les bleus n'attaquent pas les bleus
+        if (jeSuisBleu && autreEstBleu) continue;
+
+        // Les rouges n'attaquent pas les rouges
+        if (jeSuisRouge && autreEstRouge) continue;
+
+        // Si je suis un monstre (Orc, etc), je n'attaque pas ceux de ma race exacte
+        if (!jeSuisBleu && !jeSuisRouge && other->type == e->type) continue;
+
+
+        // Calcul distance
+        Vector2 diff = { e->position.x - other->position.x, e->position.y - other->position.y };
+        float centerDistSq = diff.x * diff.x + diff.y * diff.y;
+
+        if (centerDistSq < 160000) {
+            e->enemy_id = other->id;
+            return 1;
         }
-        }
+    }
 
     return 0;
 }
@@ -201,19 +219,35 @@ void AttackArcher(Enemy *e) {
 
 void SelectTargetTower(Enemy* e) {
     if (!e || !e->alive) return;
-    Player* cible = e->player ? GetPlayer1() : GetPlayer2();
-    for (int i=0; i<MAX_TOWERS; i++) {
-        Tower *tower = GetPlayerTower(cible, i);
-        if (tower == NULL)continue;
-        if (tower->active) {
+
+    bool jeSuisBleu = (e->type == ALLY_BLUE_ARCHER || e->type == ALLY_BLUE_LANCER || e->type == ALLY_BLUE_SOLDIER);
+    bool jeSuisRouge = (e->type == ALLY_RED_ARCHER || e->type == ALLY_RED_SOLDIER || e->type == ALLY_RED_LANCER);
+
+
+    Player* ciblePlayer = NULL;
+
+    if (jeSuisBleu) {
+        ciblePlayer = GetPlayer2();
+    } else if (jeSuisRouge) {
+        ciblePlayer = GetPlayer1();
+    } else {
+        ciblePlayer = e->player ? GetPlayer1() : GetPlayer2();
+    }
+
+    e->cible = NULL;
+
+    for (int i = 0; i < MAX_TOWERS; i++) {
+        Tower *tower = GetPlayerTower(ciblePlayer, i);
+        if (tower != NULL && tower->active) {
             e->cible = tower;
+            break; // On attaque la première tour trouvée
         }
     }
+
     if (e->cible == NULL) {
-        e->cible = GetKingTower(cible);
+        e->cible = GetKingTower(ciblePlayer);
     }
 }
-
 
 
 int FindFreeSlot() {
@@ -264,7 +298,7 @@ void InitWave() {
         enemies = (Enemy*)calloc(enemyCapacity,sizeof(Enemy));
         LoadEnemyTextures();
         waveIndex = 1;
-    }  
+    }
 
     if(!enemies) return;
     return;
@@ -279,10 +313,10 @@ void SpawnOne(EnemyType type) {
 
     Enemy* e = &enemies[slot];
     memset(e, 0, sizeof(Enemy));
-    
-    
-    
-    
+
+
+
+
     Vector2 spawnPos = spawnPoints[rand() % 2];
     InitEnemy(e, type, spawnPos);
     enemy_vivant++;
@@ -362,7 +396,7 @@ void Enemy_Update(Enemy *e){
             break;
         case ENEMY_IDLE:
             break;
-        default:    
+        default:
             break;
     }
 }
@@ -379,11 +413,15 @@ void Enemy_Draw(void) {
             Rectangle source = (Rectangle){ frameIndex * dim, e->state * dim, dim, dim };
             Rectangle dest = (Rectangle){ e->position.x, e->position.y, 100*2, 100*2 };
             Enemy *target = Enemy_GetById(e->enemy_id);
-            if (target == NULL && e->cible ==NULL) continue;
-            if (target == NULL) {
-                if (e->cible->position.x< e->position.x) source.width = -source.width;
-            }else if (e->cible == NULL) {
+
+            // Gestion de la direction (gauche/droite) sécurisée
+            if (target != NULL) {
+                //  Regarder l'unité ennemie
                 if (target->position.x < e->position.x) source.width = -source.width;
+            }
+            else if (e->cible != NULL) {
+                //  Regarder la tour
+                if (e->cible->position.x < e->position.x) source.width = -source.width;
             }
             DrawTexturePro(e->texture, source, dest, (Vector2){100,100}, 0, WHITE);
         }
@@ -402,17 +440,17 @@ void Enemy_Move(Enemy *e) {
     float distSq = dir.x * dir.x + dir.y * dir.y;
 
     float dist = sqrtf(distSq);
+    float stopDistance = (target->type == TOWER_KING) ? 70.0f : 30.0f; //Distance d'arret
 
     // Normaliser la direction (uniquement si la distance est > 0)
-    if (dist > 20.0f) {
+    if (dist > stopDistance) {
         dir.x /= dist;
         dir.y /= dist;
     } else {
         // La cible est déjà atteinte ou très proche
         e->state = ENEMY_ATTACK01;
         e->texture = enemyTextures[e->type][ENEMY_ATTACK01];
-        e->state = ENEMY_ATTACK01;
-        e->texture = enemyTextures[e->type][ENEMY_ATTACK01];
+
         return;
     }
 
@@ -421,8 +459,8 @@ void Enemy_Move(Enemy *e) {
     e->position.x += dir.x * distanceToMove;
     e->position.y += dir.y * distanceToMove;
 
-    // Vérifier collisions avec les autres ennemis 
-    // Vérifier collisions avec les autres ennemis 
+    // Vérifier collisions avec les autres ennemis
+    // Vérifier collisions avec les autres ennemis
     float separationForce = 1.0f; // Facteur pour la force de séparation
     float minSeparationDistSq = 50.0f * 50.0f; // Distance de séparation (ajuster au besoin)
 
@@ -437,12 +475,12 @@ void Enemy_Move(Enemy *e) {
 
         if (centerDistSq < minSeparationDistSq && centerDistSq > FLT_EPSILON) {
             float centerDist = sqrtf(centerDistSq);
-            
-            
+
+
             // Calculer la force de répulsion
             float pushAmount = (1.0f - (centerDist / sqrtf(minSeparationDistSq))) * separationForce * dt * 50.0f;
-            
-            
+
+
             // Normaliser la direction de la répulsion
             diff.x /= centerDist;
             diff.y /= centerDist;
@@ -450,11 +488,13 @@ void Enemy_Move(Enemy *e) {
             // Appliquer la répulsion (pousser les deux ennemis pour une meilleure séparation)
             e->position.x += diff.x * pushAmount;
             e->position.y += diff.y * pushAmount;
-            
-            
+
+
             // Pousser l'autre ennemi aussi (moins fort, par exemple)
-            other->position.x -= diff.x * pushAmount * 0.5f;
-            other->position.y -= diff.y * pushAmount * 0.5f;
+            if (other->state == ENEMY_WALKING) {
+                other->position.x -= diff.x * pushAmount * 0.5f;
+                other->position.y -= diff.y * pushAmount * 0.5f;
+            }
 
         }
     }
@@ -471,8 +511,9 @@ void Enemyattack(Enemy *e){
         e->timer++;
         DamageTower(e->cible, e->damage);
     }
+    float walkAgainDistance = (target->type == TOWER_KING) ? 90.0f : 50.0f;
 
-    if(dist > 40.0f){
+    if(dist > walkAgainDistance){
         e->state = ENEMY_WALKING;
         e->texture = enemyTextures[e->type][ENEMY_WALKING];
     }
