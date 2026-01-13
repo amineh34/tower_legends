@@ -17,14 +17,14 @@ void DrawTowerPlacementIndicator(CardDeck* deck);
 
 // Positions fixes pour les tours de chaque joueur
 static Vector2 player1TowerSpots[6] = {
-    {300, 300}, {300, 400}, 
-    {400, 300}, {400, 400},
-    {500, 300}, {500, 400}
+    {190, 280}, {315, 280}, 
+    {190, 380}, {315, 380},
+    {190, 480}, {315, 480}
 };
 static Vector2 player2TowerSpots[6] = {
-    {1030, 300}, {1030, 400}, 
-    {1130, 300}, {1130, 400},
-    {1230, 300}, {1230, 400} 
+    {980, 280}, {1105, 280}, 
+    {980, 380}, {1105, 380},
+    {980, 480}, {1105, 480} 
 };
 
 // Index de la position sélectionnée pour chaque joueur (0 = J1, 1 = J2)
