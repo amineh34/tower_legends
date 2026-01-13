@@ -1,6 +1,6 @@
 #include "card_system.h"
 #include <stdio.h>
-
+#include <string.h>
 #include "arrow.h"
 #include "wave.h"
 
@@ -17,14 +17,14 @@ void DrawTowerPlacementIndicator(CardDeck* deck);
 
 // Positions fixes pour les tours de chaque joueur
 static Vector2 player1TowerSpots[6] = {
-    {250, 380}, {250, 200}, 
-    {350, 380}, {350, 200}, 
-    {450, 380}, {450, 200}   
+    {190, 280}, {315, 280}, 
+    {190, 380}, {315, 380},
+    {190, 480}, {315, 480}
 };
 static Vector2 player2TowerSpots[6] = {
-    {980, 380}, {980, 200}, 
-    {1080, 380}, {1080, 200},
-    {1180, 380}, {1180, 200} 
+    {980, 280}, {1105, 280}, 
+    {980, 380}, {1105, 380},
+    {980, 480}, {1105, 480} 
 };
 
 // Index de la position sélectionnée pour chaque joueur (0 = J1, 1 = J2)
@@ -59,13 +59,13 @@ static const struct {
         .name = "Tour Archer",
         .cost = 100,
         .contentType = CARD_CONTENT_TOWER,
-        .texturePath = "assets/V1/batiment/blue/ArcherTower.png"
+        .texturePath = "assets/textures/cards/CarteArcherTowerBlue.png"
     },
     {
         .name = "Tour Cannon",
         .cost = 200,
         .contentType = CARD_CONTENT_TOWER,
-        .texturePath = "assets/V1/batiment/blue/CannonTower.png"
+        .texturePath = "assets/textures/cards/CarteCanonLeft.png"
     }
 };
 
@@ -122,11 +122,19 @@ void LoadCardTextures(CardDeck* deck) {
 
         // 2. Texture du bâtiment (Asset) - Code 1 (Nécessaire pour l'indicateur de placement)
         const char* assetPath = NULL;
-        if (deck->cards[i].contentType == CARD_CONTENT_TOWER) {
-            if (deck->playerID == 0) { // J1 Rouge
+        if (strcmp(deck->cards[i].name, "Tour Archer") == 0) {
+            if (deck->playerID == 0) { // J1 Blue
                 assetPath = "assets/V1/batiment/ArcherTower/niv1bluetowerarcher.png";
-            } else { // J2 Bleu
+            } else { // J2 red
                 assetPath = "assets/V1/batiment/ArcherTower/niv1redtowerarcher.png";
+            }
+        }
+
+        if (strcmp(deck->cards[i].name, "Tour Cannon") == 0) {
+            if (deck->playerID == 0) { // J1 Blue
+                assetPath = "assets/V1/batiment/CanonTower/bluecanon.png";
+            } else { // J2 red
+                assetPath = "assets/V1/batiment/CanonTower/redcanon.png";
             }
         }
 
