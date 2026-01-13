@@ -406,7 +406,7 @@ void Enemy_Draw(void) {
 
     for (int i = 0; i < enemyCapacity; ++i) {
         Enemy* e = &enemies[i];
-        e->timer += GetFrameTime()*5;
+        e->timer += GetFrameTime()*2;
         if (e->alive){
             int dim = enemyTypeTextureSquareDimentions[e->type];
             int frameIndex = ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state];

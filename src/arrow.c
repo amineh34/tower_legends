@@ -77,7 +77,7 @@ void UpdateArrows() {
     for (int i = 0; i<max_arrow_count;i++) {
         Arrow *a = &arrows[i];
         if (a->state) {
-            a->timer+=GetFrameTime();
+            a->timer+=GetFrameTime()/3;
 
 
             Vector2 dir = { a->target->position.x - a->position.x, a->target->position.y - a->position.y };
