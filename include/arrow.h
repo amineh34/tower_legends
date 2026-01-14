@@ -20,7 +20,7 @@ void ShootArrow(Enemy *archer, Enemy *enemy);
 void DrawArrows();
 void UpdateArrows();
 void UnloadArrow();
-
+void IncreaseArrowDamage(int playerID, int amount);
 
 
 

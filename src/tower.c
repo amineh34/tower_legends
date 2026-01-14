@@ -71,7 +71,7 @@ Tower CreateTower(TowerType type, Vector2 position, int owner, Texture2D texture
     tower.maxHealth = stats.maxHealth;
     tower.texture = texture;
     Vector2 pos_archer = (Vector2){position.x,position.y -50};
-    if (type == TOWER_ARCHER)tower.archer_id = SpawnOneUnit(CARD_ARCHER-2,owner,pos_archer);
+    if (type == TOWER_ARCHER)tower.archer_id = SpawnOneUnit(CARD_ARCHER,owner,pos_archer);
     return tower;
 }
 

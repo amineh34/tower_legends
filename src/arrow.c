@@ -9,7 +9,7 @@
 
 #include "../include/wave.h"
 
-
+static int playerArrowDamage[2] = {50, 50};
 static const char *arrowtexture = "assets/V1/arrow.png";
 Texture2D texture;
 const int tailletexture = 32;
@@ -54,7 +54,7 @@ void ShootArrow(Enemy *archer, Enemy *enemy) {
     arrow->v0x = enemy->position.x - archer->position.x;
     arrow->v0y = enemy->position.y - archer->position.y - 10.0;
     arrow->velocity = (Vector2){arrow->v0x,arrow->v0y};
-    arrow->damage = 50;
+    arrow->damage = playerArrowDamage[archer->player];
     arrow->texture = texture;
     arrow->target = enemy;
     arrow->state = true;
@@ -93,7 +93,7 @@ void UpdateArrows() {
             } else {
                 // La cible est déjà atteinte ou très proche
                 a->state = false;
-                Enemy_Kill(a->target);
+                Enemy_Damage(a->target, a->damage);
             }
 
 
@@ -102,4 +102,9 @@ void UpdateArrows() {
     }
 }
 
+void IncreaseArrowDamage(int playerID, int amount) {
+    if (playerID >= 0 && playerID < 2) {
+        playerArrowDamage[playerID] += amount;
+    }
+}
 

@@ -295,6 +295,20 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->state = ENEMY_WALKING;
     e->position = pos;
     e->spawnPosition = pos;
+    // réglage health
+    if (t == ENEMY_SLIME) {
+        e->maxHp = 170.0f;
+    }
+    else if (t == ENEMY_GHOST) {
+        e->maxHp = 270.0f;
+    }
+    else if (t == ENEMY_ORC) {
+        e->maxHp = 200.0f;
+    }
+    else {
+        e->maxHp = 100.0f; // Pour tous les autres
+    }
+    e->hp = e->maxHp;
     e->hp = 100.0f;
     e->maxHp = 100.0f;
     e->damage = 10;

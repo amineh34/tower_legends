@@ -76,6 +76,7 @@ void InitCardDeck(CardDeck* deck, Vector2 position, int playerID) {
     deck->highlightedCardIndex = 0; // par defaut la premiere carte est survolée
     deck->texturesLoaded = false;
     deck->playerID = playerID;
+    deck->archerLevel = 0;
 
     //largeur et espacement des tours
     float cardWidth = 100;
@@ -198,28 +199,56 @@ void ConfirmSelection(CardDeck* deck, Player* player) {
         return;
     }
 
-    // Si c'est une unité -> SPAWN DIRECT (Logique Code 2)
-    if (card->contentType == CARD_CONTENT_UNIT) {
+
+        if (card->contentType == CARD_CONTENT_UNIT) {
+            if (card->type == CARD_ARCHER) {
+                // Vérifier si on a déjà atteint le niveau max (3)
+                if (deck->archerLevel >= 3) {
+                    TraceLog(LOG_INFO, "J%d: Niveau max atteint pour les archers !", deck->playerID + 1);
+                    return; // On empêche l'achat
+                }
+
+                // le cout d'achat augemante de 500 à chaque fois
+                int currentCost = card->cost + (deck->archerLevel * 500);
+
+                if (player->gold >= currentCost) {
+                    SpendGold(player, currentCost);
+
+                    // Augmenter le niveau
+                    deck->archerLevel++;
+
+                    // Augmenter le damage des fleches
+                    IncreaseArrowDamage(deck->playerID, 50);
+
+                    TraceLog(LOG_INFO, "J%d: Archers améliorés au niveau %d ! Dégâts augmentés.", deck->playerID + 1, deck->archerLevel);
+                } else {
+                    TraceLog(LOG_INFO, "Pas assez d'or pour améliorer l'archer (Coût: %d)", currentCost);
+                }
+                DeselectAllCards(deck);
+                return;
+            }
+
+
         Vector2 spawnPos;
         if (deck->playerID == 0) {
-            spawnPos = (Vector2){200, 400}; // spawn pres du chateau gauche
+            spawnPos = (Vector2){200, 400};
         } else {
-            spawnPos = (Vector2){1080, 400}; // spawn pres du chateau droit
+            spawnPos = (Vector2){1080, 400};
         }
 
-        // Créer l'unité (Nouveau système Code 2)
-        SpawnOneUnit(card->type, player->id, spawnPos);
 
-        // Déduire l'argent
-        SpendGold(player, card->cost);
+        if (card->type != CARD_ARCHER) {
+            // Créer l'unité (Warrior ou Lancer)
+            SpawnOneUnit(card->type, player->id, spawnPos);
 
-        TraceLog(LOG_INFO, "J%d: Unité '%s' spawn à (%.0f, %.0f) pour %d$",
-        deck->playerID + 1, card->name, spawnPos.x, spawnPos.y, card->cost);
+            TraceLog(LOG_INFO, "J%d: Unité '%s' spawn à (%.0f, %.0f)",
+            deck->playerID + 1, card->name, spawnPos.x, spawnPos.y);
+        }
+        else {
 
-        // Pas de sélection persistante pour les unités
-        DeselectAllCards(deck);
+            TraceLog(LOG_INFO, "J%d: Archer acheté mais ne spawn pas sur la map.", deck->playerID + 1);
+        }
     }
-    // Si c'est une TOUR -> Sélection pour placement manuel (Logique Code 1)
     else if (card->contentType == CARD_CONTENT_TOWER) {
         SelectCard(deck, targetIndex);
         TraceLog(LOG_INFO, "J%d: Tour '%s' prête à être placée. Choisissez un emplacement !",
@@ -376,6 +405,23 @@ void DrawCardDeck(CardDeck* deck, Player* player) {
 
         // Bordure
         DrawRectangleLinesEx(card->bounds, thickness, borderColor);
+        if (card->type == CARD_ARCHER) {
+            int maxLevel = 3;
+            float barWidth = (card->bounds.width - 10) / maxLevel;
+            float barHeight = 10;
+            float startX = card->bounds.x + 5;
+            float startY = card->bounds.y - 15;
+
+            for (int j = 0; j < maxLevel; j++) {
+                Rectangle barRec = { startX + j * barWidth, startY, barWidth - 2, barHeight };
+                Color barColor = (j < deck->archerLevel) ? GREEN : DARKGRAY;
+
+                if (deck->archerLevel >= 3) barColor = GOLD;
+
+                DrawRectangleRec(barRec, barColor);
+                DrawRectangleLinesEx(barRec, 1, BLACK);
+            }
+        }
 
         // Nom de la carte
         int textWidth = MeasureText(card->name, 1);
@@ -383,11 +429,32 @@ void DrawCardDeck(CardDeck* deck, Player* player) {
         DrawText(card->name, textX, card->bounds.y + card->bounds.height - 30, 1, WHITE);
 
         // Coût de la carte
-        const char* costText = TextFormat("%d$", card->cost);
-        int costWidth = MeasureText(costText, 14);
-        int costX = card->bounds.x + (card->bounds.width - costWidth) / 2;
-        Color costColor = canAfford ? LIME : RED;
-        DrawText(costText, costX, card->bounds.y + card->bounds.height - 15, 12, costColor); 
+        //
+        int displayCost = card->cost;
+            const char* costText;
+
+            if (card->type == CARD_ARCHER) {
+                if (deck->archerLevel >= 3) {
+                    costText = "MAX"; // Si niveau 3, on affiche MAX
+                } else {
+                    // Prix augmenté de 500 par niveau
+                    displayCost = card->cost + (deck->archerLevel * 500);
+                    costText = TextFormat("%d$", displayCost);
+                }
+            } else {
+                costText = TextFormat("%d$", card->cost);
+            }
+
+            // Vérification si on a assez d'or
+            bool canAffordDynamic = (player->gold >= displayCost) && (deck->archerLevel < 3 || card->type != CARD_ARCHER);
+
+            int costWidth = MeasureText(costText, 14);
+            int costX = card->bounds.x + (card->bounds.width - costWidth) / 2;
+            Color costColor = canAffordDynamic ? LIME : RED;
+
+            if (card->type == CARD_ARCHER && deck->archerLevel >= 3) costColor = GOLD;
+
+            DrawText(costText, costX, card->bounds.y + card->bounds.height - 15, 12, costColor);
     }
 
     // Commandes

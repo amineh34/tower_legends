@@ -18,9 +18,9 @@ typedef enum {
 // Les differentes cartes
 typedef enum {
     CARD_NONE = -1,
-    CARD_LANCER,
-    CARD_SOLDIER,
     CARD_ARCHER,
+    CARD_SOLDIER,
+    CARD_LANCER,
     CARD_TOUR_ARCHER,
     CARD_TOUR_CANNON,
     CARD_COUNT // nombre de carte achetable
@@ -48,6 +48,7 @@ typedef struct {
     Vector2 position; // position de départ pour dessiner les cartes
     bool texturesLoaded; // si les textures sont chargées
     int playerID; // ID du joueur propriétaire du deck 0 si c'est J1 et 1 si J2
+    int archerLevel;
 } CardDeck;
 
 // Initialiser le deck de cartes pour un joueur
