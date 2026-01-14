@@ -337,17 +337,18 @@ void SpawnOne(EnemyType type) {
     enemy_vivant++;
 }
 
-void SpawnOneUnit(CardType type_card,int couleur , Vector2 pos) {
-    if (!enemies) return;
-    if (spawnedThisWave >= enemyCapacity) return;
+int SpawnOneUnit(CardType type_card,int couleur , Vector2 pos) {
+    if (!enemies) return 0;
+    if (spawnedThisWave >= enemyCapacity) return 0;
 
     int slot = FindFreeSlot();
-    if (slot < 0) return;
+    if (slot < 0) return 0;
 
     Enemy* e = &enemies[slot];
     memset(e, 0, sizeof(Enemy));
     EnemyType type = 3 + 2*type_card + couleur;
     InitEnemy(e, type, pos);
+    return e->id;
 }
 
 int GetWaveIndex(void) {
@@ -379,11 +380,15 @@ void Wave_Update() {
     if (waveSpawning && spawnTimer >= spawnIntervalBetween) {
         spawnTimer =0.0f;
         if (spawnedThisWave < enemiesPerWave && spawnedThisWave < enemyCapacity) {
-            EnemyType t = (EnemyType)(rand() % 3); // Orc, Slime ou Ghost
-            if (t == 4 || t ==3){
-                t++;
-                t++;
+            EnemyType t;
+            if (waveIndex<5 ) {
+                t = 1;
+            }else if (waveIndex>=5 && waveIndex<10) {
+                t = 0;
+            }else {
+                t= 2;
             }
+
             SpawnOne(t);
             spawnedThisWave++;
         }

@@ -64,7 +64,7 @@ extern float waveIntervalTime;
 
 void InitWave();
 void SpawnOne(EnemyType type);
-void SpawnOneUnit(CardType type_card,int couleur , Vector2 pos);
+int SpawnOneUnit(CardType type_card,int couleur , Vector2 pos);
 void Wave_Update(void);
 void UnloadEnemyTextures(void);
 void Enemy_Draw(void);

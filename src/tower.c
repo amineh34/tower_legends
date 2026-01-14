@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "wave.h"
+
 //Les stats pour chaque type de tour
 static const TowerStats towerStatsBase[TOWER_TYPE_COUNT] = {
     {
@@ -68,7 +70,8 @@ Tower CreateTower(TowerType type, Vector2 position, int owner, Texture2D texture
     tower.maxHealth = stats.maxHealth;
     tower.maxHealth = stats.maxHealth;
     tower.texture = texture;
-
+    Vector2 pos_archer = (Vector2){position.x,position.y -50};
+    if (type == TOWER_ARCHER)tower.archer_id = SpawnOneUnit(CARD_ARCHER-2,owner,pos_archer);
     return tower;
 }
 
@@ -81,6 +84,7 @@ void DamageTower(Tower* tower, float damage){
     if (tower ->health <= 0) {
         tower -> health = 0;
         tower -> active = false;
+        if (tower->type == TOWER_ARCHER)EnemyDie(Enemy_GetById(tower->archer_id));
         TraceLog(LOG_INFO, "Tour detruite");
     }
     // Si c'est la tour du roi, infliger des dégats aux vies du joueur
@@ -155,7 +159,7 @@ void DrawTowerHealthBar(Tower* tower) {
     // si c'est une tour archer
     if (tower -> type == TOWER_ARCHER || tower -> type == TOWER_CANNON) {
         barX = (tower->position.x - barHeight - 22);
-        barY = tower->position.y - barHeight *9;
+        barY = tower->position.y + barHeight;
     }// si c'est une tour canon
     if (tower -> type == TOWER_CANNON) {
         barX = (tower->position.x - barHeight - 27);
