@@ -124,10 +124,10 @@ Vector2 spawnPoints[2] = {
 };
 
 
-int waveIndex = 0;
+static int waveIndex = 0;
 static int waveSpawning = false;
 
-static int enemyCapacity = 300;
+static int enemyCapacity = 2000;
 static int enemiesPerWave = 5;
 static int spawnedThisWave = 0;
 static int enemy_vivant = 0;
@@ -424,7 +424,7 @@ void Enemy_Draw(void) {
 
     for (int i = 0; i < enemyCapacity; ++i) {
         Enemy* e = &enemies[i];
-        e->timer += GetFrameTime()*2;
+        e->timer += GetFrameTime()*5;
         if (e->alive){
             int dim = enemyTypeTextureSquareDimentions[e->type];
             int frameIndex = ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state];
@@ -485,6 +485,7 @@ void Enemy_Move(Enemy *e) {
     for (int i = 0; i < enemyCapacity; i++) {
         Enemy* other = &enemies[i];
         if (other == e || !other->alive || other->state == ENEMY_DYING) continue;
+        if (other->type == ALLY_RED_ARCHER || ALLY_BLUE_ARCHER == other->type) continue;
 
         // Calculer la distance entre les centres des ennemis
         Vector2 diff = { e->position.x - other->position.x, e->position.y - other->position.y };
