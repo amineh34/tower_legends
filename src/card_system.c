@@ -39,7 +39,7 @@ static const struct {
 } cardData[CARD_COUNT] = {
     {
         .name = "Archer",
-        .cost = 50,
+        .cost = 500,
         .contentType = CARD_CONTENT_UNIT,
         .texturePath = "assets/textures/cards/bluearcher.png"
     },
@@ -203,7 +203,7 @@ void ConfirmSelection(CardDeck* deck, Player* player) {
         if (card->contentType == CARD_CONTENT_UNIT) {
             if (card->type == CARD_ARCHER) {
                 // Vérifier si on a déjà atteint le niveau max (3)
-                if (deck->archerLevel >= 3) {
+                if (deck->archerLevel >= 10) {
                     TraceLog(LOG_INFO, "J%d: Niveau max atteint pour les archers !", deck->playerID + 1);
                     return; // On empêche l'achat
                 }
@@ -218,7 +218,7 @@ void ConfirmSelection(CardDeck* deck, Player* player) {
                     deck->archerLevel++;
 
                     // Augmenter le damage des fleches
-                    IncreaseArrowDamage(deck->playerID, 50);
+                    IncreaseArrowDamage(deck->playerID, 25);
 
                     TraceLog(LOG_INFO, "J%d: Archers améliorés au niveau %d ! Dégâts augmentés.", deck->playerID + 1, deck->archerLevel);
                 } else {
@@ -406,7 +406,7 @@ void DrawCardDeck(CardDeck* deck, Player* player) {
         // Bordure
         DrawRectangleLinesEx(card->bounds, thickness, borderColor);
         if (card->type == CARD_ARCHER) {
-            int maxLevel = 3;
+            int maxLevel = 10;
             float barWidth = (card->bounds.width - 10) / maxLevel;
             float barHeight = 10;
             float startX = card->bounds.x + 5;
@@ -416,7 +416,7 @@ void DrawCardDeck(CardDeck* deck, Player* player) {
                 Rectangle barRec = { startX + j * barWidth, startY, barWidth - 2, barHeight };
                 Color barColor = (j < deck->archerLevel) ? GREEN : DARKGRAY;
 
-                if (deck->archerLevel >= 3) barColor = GOLD;
+                if (deck->archerLevel >= 10) barColor = GOLD;
 
                 DrawRectangleRec(barRec, barColor);
                 DrawRectangleLinesEx(barRec, 1, BLACK);
@@ -434,8 +434,8 @@ void DrawCardDeck(CardDeck* deck, Player* player) {
             const char* costText;
 
             if (card->type == CARD_ARCHER) {
-                if (deck->archerLevel >= 3) {
-                    costText = "MAX"; // Si niveau 3, on affiche MAX
+                if (deck->archerLevel >= 10) {
+                    costText = "MAX";
                 } else {
                     // Prix augmenté de 500 par niveau
                     displayCost = card->cost + (deck->archerLevel * 500);
@@ -446,13 +446,13 @@ void DrawCardDeck(CardDeck* deck, Player* player) {
             }
 
             // Vérification si on a assez d'or
-            bool canAffordDynamic = (player->gold >= displayCost) && (deck->archerLevel < 3 || card->type != CARD_ARCHER);
+            bool canAffordDynamic = (player->gold >= displayCost) && (deck->archerLevel < 10 || card->type != CARD_ARCHER);
 
             int costWidth = MeasureText(costText, 14);
             int costX = card->bounds.x + (card->bounds.width - costWidth) / 2;
             Color costColor = canAffordDynamic ? LIME : RED;
 
-            if (card->type == CARD_ARCHER && deck->archerLevel >= 3) costColor = GOLD;
+            if (card->type == CARD_ARCHER && deck->archerLevel >= 10) costColor = GOLD;
 
             DrawText(costText, costX, card->bounds.y + card->bounds.height - 15, 12, costColor);
     }
