@@ -20,8 +20,8 @@ const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
     { 4,4,4,4,4,6},
     { 4,4,4,4,4,6},
     { 3,3,3,3,3,6},
-    { 3,3,3,3,3,6}
-
+    { 3,3,3,3,3,6},
+    {11,14,1,4,5,8}
 };
 
 const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
@@ -33,7 +33,8 @@ const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
     192,
     192,
     320,
-    320
+    320,
+    128
 };
 
 
@@ -110,6 +111,14 @@ static const char *enemyTexturePaths[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT] = {
         "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
         "assets/V1/unite/red/lancer/Lancer_Right_Attack.png",
         "assets/V1/unite/red/lancer/Lancer_Run.png"
+    },
+    {
+        "assets/V1/unite/Pengu/pengu_attack_peck.png",
+        "assets/V1/unite/Pengu/pengu_attack_ray.png",
+        "assets/V1/unite/Pengu/pengu_fx_freeze.png",
+        "assets/V1/unite/Pengu/pengu_hurt.png",
+        "assets/V1/unite/Pengu/pengu_idle.png",
+        "assets/V1/unite/Pengu/pengu_move.png"
     }
 };
 
@@ -371,6 +380,10 @@ void Wave_Update() {
         spawnTimer =0.0f;
         if (spawnedThisWave < enemiesPerWave && spawnedThisWave < enemyCapacity) {
             EnemyType t = (EnemyType)(rand() % 3); // Orc, Slime ou Ghost
+            if (t == 4 || t ==3){
+                t++;
+                t++;
+            }
             SpawnOne(t);
             spawnedThisWave++;
         }
@@ -428,8 +441,18 @@ void Enemy_Draw(void) {
         if (e->alive){
             int dim = enemyTypeTextureSquareDimentions[e->type];
             int frameIndex = ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state];
-            Rectangle source = (Rectangle){ frameIndex * dim, e->state * dim, dim, dim };
-            Rectangle dest = (Rectangle){ e->position.x, e->position.y, 100*2, 100*2 };
+            Rectangle source;
+            Rectangle dest;
+            if (e->type == ALLY_PENGU) {
+                float dim1 = dim;
+                float dim2 = dim*3;
+                source = (Rectangle){ frameIndex * dim2 + dim, e->state * dim, dim2, dim1 };
+                dest = (Rectangle){ e->position.x, e->position.y, e->maxHp*3, e->maxHp };
+            }
+            else {
+                source = (Rectangle){ frameIndex * dim, e->state * dim, dim, dim };
+                dest = (Rectangle){ e->position.x, e->position.y, 100*2, 100*2 };
+            }
             Enemy *target = Enemy_GetById(e->enemy_id);
 
             // Gestion de la direction (gauche/droite) sécurisée
@@ -527,21 +550,44 @@ void Enemy_Move(Enemy *e) {
 
 void Enemyattack(Enemy *e){
     Tower *target = e->cible;
-    if (target == NULL) return;
-    Vector2 dir = { target->position.x - e->position.x, target->position.y - e->position.y };
-    float distSq = dir.x * dir.x + dir.y * dir.y;
-    float dist = sqrtf(distSq);
+    if (target == NULL) {
+        if (e->enemy_id != 0) {
+            Enemy *mechant = Enemy_GetById(e->enemy_id);
 
-    if (1 == ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state]) {
-        e->timer++;
-        DamageTower(e->cible, e->damage);
-    }
-    float walkAgainDistance = (target->type == TOWER_KING) ? 90.0f : 50.0f;
 
-    if(dist > walkAgainDistance){
-        e->state = ENEMY_WALKING;
-        e->texture = enemyTextures[e->type][ENEMY_WALKING];
+            Vector2 dir = { mechant->position.x - e->position.x, mechant->position.y - e->position.y };
+            float distSq = dir.x * dir.x + dir.y * dir.y;
+            float dist = sqrtf(distSq);
+
+            if (1 == ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state]) {
+                e->timer++;
+                Enemy_Damage(mechant, e->damage);
+            }
+            float walkAgainDistance = (target->type == TOWER_KING) ? 90.0f : 50.0f;
+
+            if(dist > walkAgainDistance){
+                e->state = ENEMY_WALKING;
+                e->texture = enemyTextures[e->type][ENEMY_WALKING];
+            }
+        }
+    }else {
+        Vector2 dir = { target->position.x - e->position.x, target->position.y - e->position.y };
+        float distSq = dir.x * dir.x + dir.y * dir.y;
+        float dist = sqrtf(distSq);
+
+        if (1 == ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state]) {
+            e->timer++;
+            DamageTower(e->cible, e->damage);
+        }
+
+        float walkAgainDistance = (target->type == TOWER_KING) ? 90.0f : 50.0f;
+
+        if(dist > walkAgainDistance){
+            e->state = ENEMY_WALKING;
+            e->texture = enemyTextures[e->type][ENEMY_WALKING];
+        }
     }
+
 }
 
 void EnemyDie(Enemy *e) {

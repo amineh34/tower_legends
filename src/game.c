@@ -213,7 +213,7 @@ void UpdateGame(void) {
         }
     }
     // On récupère les deux joueurs
-    if (waveIndex==3 && maptype==1) {
+    if (GetWaveIndex()==5 && maptype==1) {
         UnloadTexture(mapTexture);
         UnloadMusicStream(gameMusic);
         gameMusic = LoadMusicStream("assets/sounds/noelmusic.mp3");
@@ -223,7 +223,7 @@ void UpdateGame(void) {
         mapTexture = LoadTexture("assets/map/mapneige.png");
         maptype = 2;
     }
-    if (waveIndex==5 && maptype==2) {
+    if (GetWaveIndex()==10 && maptype==2) {
         UnloadMusicStream(gameMusic);
         UnloadTexture(mapTexture);
         gameMusic = LoadMusicStream("assets/sounds/scarysong.mp3");

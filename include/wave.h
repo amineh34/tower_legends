@@ -14,6 +14,7 @@ typedef enum EnemyType {
     ALLY_RED_LANCER,
     ALLY_BLUE_SOLDIER,
     ALLY_RED_SOLDIER,
+    ALLY_PENGU,
     ENEMY_TYPE_COUNT
 } EnemyType;
 
@@ -57,7 +58,6 @@ typedef struct Enemy {
 } Enemy;
 
 
-extern int waveIndex;
 extern Vector2 spawnTop;
 extern Vector2 spawnBottom;
 extern float waveIntervalTime;
