@@ -37,7 +37,7 @@ typedef struct { // instance réelle d'une tour
     float fireRate;
     float health;
     float maxHealth;
-
+    int archer_id;
     Texture2D texture;
 } Tower;
 

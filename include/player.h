@@ -5,7 +5,7 @@
 #include "tower.h"
 
 #define MAX_TOWERS 7
-#define STARTING_GOLD 300
+#define STARTING_GOLD 3000
 #define STARTING_LIVES 500
 
 typedef enum {
