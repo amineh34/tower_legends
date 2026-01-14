@@ -435,6 +435,13 @@ void Enemy_Draw(void) {
                 //  Regarder la tour
                 if (e->cible->position.x < e->position.x) source.width = -source.width;
             }
+            else {
+                // en cas d'absence d'une cible
+                // pour l'Archer Rouge : regarder vers la gauche par défaut
+                if (e->type == ALLY_RED_ARCHER) {
+                    source.width = -source.width;
+                }
+            }
             DrawTexturePro(e->texture, source, dest, (Vector2){100,100}, 0, WHITE);
         }
     }
