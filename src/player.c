@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "wave.h"
+
 //Initialisation d'un joueur avec ses valeurs de départ
 Player InitPlayer(PlayerID id){
     Player player = {0};
@@ -106,17 +108,6 @@ bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D textur
         return false;
 }
 
-//Mettre a jour toutes les tours du joueur
-void UpdatePlayerTowers(Player* player, float deltaTime){
-    if (!player->isAlive) return;
-
-    for (int i = 0; i < MAX_TOWERS; i++){
-        if(player->towers[i].active){
-            UpdateTower(&player->towers[i], deltaTime);
-        }
-    }
-}
-
 //Dessiner toutes les tours du joueur 
 void DrawPlayerTowers(Player* player){
     if(!player->isAlive) return;
@@ -171,9 +162,11 @@ Tower* GetPlayerTower(Player* player, int index){
 void CheckDestroyedTowers(Player* player){
     for(int i = 0; i < MAX_TOWERS; i++){
         if(player->towers[i].active && player->towers[i].health <= 0){
+            if (player->towers[i].type == TOWER_ARCHER) {
+                DespawnUnit(Enemy_GetById(player->towers[i].archer_id));
+            }
             player->towers[i].active = false;
             player->towerCount--;
-
             //Si tour du ROI
             if(player->towers[i].type == TOWER_KING){
                 player->isAlive = false;
@@ -181,7 +174,7 @@ void CheckDestroyedTowers(Player* player){
             }
             else{ 
                 TraceLog(LOG_INFO,"Joueur %d: Tour détruite à (%.0f/%.0f)", 
-            player->id + 1, player->towers[i].position.x, player->towers[i].position.y);
+                player->id + 1, player->towers[i].position.x, player->towers[i].position.y);
             }
         }
     }

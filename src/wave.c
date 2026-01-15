@@ -295,6 +295,20 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->state = ENEMY_WALKING;
     e->position = pos;
     e->spawnPosition = pos;
+    // réglage health
+    if (t == ENEMY_SLIME) {
+        e->maxHp = 170.0f;
+    }
+    else if (t == ENEMY_GHOST) {
+        e->maxHp = 270.0f;
+    }
+    else if (t == ENEMY_ORC) {
+        e->maxHp = 200.0f;
+    }
+    else {
+        e->maxHp = 100.0f; // Pour tous les autres
+    }
+    e->hp = e->maxHp;
     e->hp = 100.0f;
     e->maxHp = 100.0f;
     e->damage = 10;
@@ -332,7 +346,17 @@ void SpawnOne(EnemyType type) {
 
 
 
-    Vector2 spawnPos = spawnPoints[rand() % 2];
+    float centreX = (float)GetScreenWidth() / 2.0f;
+    float distanceDuBord = 100.0f;
+    Vector2 spawnPos;
+    if (GetRandomValue(0, 1) == 0) {
+        spawnPos = (Vector2){ centreX, distanceDuBord };
+    } else {
+        spawnPos = (Vector2){ centreX, (float)GetScreenHeight() - distanceDuBord };
+    }
+
+
+
     InitEnemy(e, type, spawnPos);
     enemy_vivant++;
 }
@@ -616,16 +640,29 @@ void EnemyDie(Enemy *e) {
     }
 }
 
+void DespawnUnit(Enemy *e) {
+    if (!e) return;
+
+    // On coupe court à toute logique : il n'existe plus.
+    e->alive = false;
+    e->state = ENEMY_IDLE;
+    e->cible = NULL;
+
+    // Remise à zéro propre de la case mémoire pour éviter des bugs futurs
+    // (Optionnel mais recommandé si tu réutilises les slots rapidement)
+    e->id = 0;
+}
+
 Enemy *Enemy_GetById(int id) {
-    int i = 0;
-    while (i<=enemyCapacity && enemies[i].id !=id) {
-        i=i+1;
+    if (!enemies) return NULL; // Sécurité si le tableau n'est pas init
+
+    for (int i = 0; i < enemyCapacity; i++) {
+        // On vérifie si l'ennemi est en vie (ou en train de mourir) ET si l'ID correspond
+        if (enemies[i].id == id && (enemies[i].alive || enemies[i].state == ENEMY_DYING)) {
+            return &enemies[i];
+        }
     }
-    if ((enemies[i].id == id) && (enemies[i].alive)) {
-        return &enemies[i];
-    }else {
-        return NULL;
-    }
+    return NULL; // Pas trouvé
 }
 
 void ResetWave() {
