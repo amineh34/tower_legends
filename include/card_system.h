@@ -22,7 +22,7 @@ typedef enum {
     CARD_SOLDIER,
     CARD_LANCER,
     CARD_TOUR_ARCHER,
-    CARD_TOUR_CANNON,
+    CARD_INIBITEUR,
     CARD_COUNT // nombre de carte achetable
 } CardType;
 

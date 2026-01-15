@@ -69,11 +69,11 @@ static const struct {
         .RedtexturePath = "assets/textures/cards/CarteArcherTowerRed.png"
     },
     {
-        .name = "Tour Cannon",
-        .cost = 200,
+        .name = "Inibiteur",
+        .cost = 500,
         .contentType = CARD_CONTENT_TOWER,
-        .BluetexturePath = "assets/textures/cards/CarteCanonLeft.png",
-        .RedtexturePath = "assets/textures/cards/CarteCanonRight.png"
+        .BluetexturePath = "assets/textures/cards/CarteBlueInib.png",
+        .RedtexturePath = "assets/textures/cards/CarteRedInib.png"
     }
 };
 
@@ -96,7 +96,7 @@ void InitCardDeck(CardDeck *deck, Vector2 position, int playerID) {
         Card *card = &deck->cards[i]; // pointeur vers la carte actuelle
         card->type = (CardType) i;
         card->contentType = cardData[i].contentType;
-        card->towerType = (i == 0) ? TOWER_ARCHER : TOWER_CANNON;
+        card->towerType = (i == 0) ? TOWER_ARCHER : Inibiteur;
         // assigner le type de tour si le index est 0 tours archer sinon tour cannon
         card->name = cardData[i].name;
         card->cost = cardData[i].cost;
@@ -105,7 +105,7 @@ void InitCardDeck(CardDeck *deck, Vector2 position, int playerID) {
         // Assigner le type de tour/unité correspondant
         if (card->contentType == CARD_CONTENT_TOWER) {
             if (i == 3) card->towerType = TOWER_ARCHER;
-            else if (i == 4) card->towerType = TOWER_CANNON;
+            else if (i == 4) card->towerType = Inibiteur;
         }
 
         // Position de la carte avec une boucle pour les coller les unes aux autres
@@ -146,13 +146,13 @@ void LoadCardTextures(CardDeck *deck) {
             }
         }
 
-        if (strcmp(deck->cards[i].name, "Tour Cannon") == 0) {
+        if (strcmp(deck->cards[i].name, "Inibiteur") == 0) {
             if (deck->playerID == 0) {
                 // J1 Blue
-                assetPath = "assets/V1/batiment/CanonTower/bluecanon.png";
+                assetPath = "assets/V1/batiment/InibTower/BlueInib.png";
             } else {
                 // J2 red
-                assetPath = "assets/V1/batiment/CanonTower/redcanon.png";
+                assetPath = "assets/V1/batiment/InibTower/RedInib.png";
             }
         }
 

@@ -15,8 +15,8 @@ static const TowerStats towerStatsBase[TOWER_TYPE_COUNT] = {
         .damage = 0.0f,
         .range = 0.0f,
         .fireRate = 0.0f, // temps a attendre entre 2 tirs
-        .health = 500.0f,
-        .maxHealth = 500.0f
+        .health = 1500.0f,
+        .maxHealth = 1500.0f
     },
     {
         .type = TOWER_ARCHER,
@@ -29,14 +29,14 @@ static const TowerStats towerStatsBase[TOWER_TYPE_COUNT] = {
         .maxHealth = 100.0f
     },
     {
-        .type = TOWER_CANNON,
-        .name = "Tour Cannon",
-        .cost = 200,
-        .damage = 25.0f,
-        .range = 120.0f,
+        .type = Inibiteur,
+        .name = "Inibiteur",
+        .cost = 500,
+        .damage = 0.0f,
+        .range = 0.0f,
         .fireRate = 2.0f,
-        .health = 250.0f,
-        .maxHealth = 150.0f
+        .health = 200.0f,
+        .maxHealth = 200.0f
     }
 };
 
@@ -145,11 +145,11 @@ void DrawTowerHealthBar(Tower* tower) {
         barY = tower->position.y - 130;
     }
     // si c'est une tour archer
-    if (tower -> type == TOWER_ARCHER || tower -> type == TOWER_CANNON) {
+    if (tower -> type == TOWER_ARCHER || tower -> type == Inibiteur) {
         barX = (tower->position.x - barHeight - 22);
         barY = tower->position.y + barHeight;
     }// si c'est une tour canon
-    if (tower -> type == TOWER_CANNON) {
+    if (tower -> type == Inibiteur) {
         barX = (tower->position.x - barHeight - 27);
         barY = tower->position.y - barHeight *7;
     }

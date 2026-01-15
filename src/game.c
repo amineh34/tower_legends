@@ -42,7 +42,7 @@ static bool playersInitialized = false;
 static CardDeck deckP1;
 static CardDeck deckP2;
 static Texture2D towerArcherTexture;
-static Texture2D towerCannonTexture;
+static Texture2D inibiteurTexture;
 static Texture2D WarriorTexture;
 static Texture2D LancerTexture;
 static Texture2D ArcherTexture;
@@ -109,7 +109,7 @@ void InitGame(void) {
 
         // On initialise les decks de cartes pour chaque joueur et leur textures associées
         towerArcherTexture = LoadTexture("assets/V1/batiment/blue/ArcherTower.png");
-        towerCannonTexture = LoadTexture("assets/V1/batiment/blue/CannonTower.png");
+        inibiteurTexture = LoadTexture("assets/V1/batiment/blue/CannonTower.png");
         WarriorTexture = LoadTexture("assets/textures/cards/bluewarrior.png");
         LancerTexture = LoadTexture("assets/textures/cards/bluelancer.png");
         ArcherTexture = LoadTexture("assets/textures/cards/bluearcher.png");
@@ -198,7 +198,7 @@ void UpdateGame(void) {
         CheckDestroyedTowers(&player2);
         UpdateCardDeck(&deckP1, &player1);
         UpdateCardDeck(&deckP2, &player2);
-        CheatCodes();  // Appel de la fonction cheatcode
+        //CheatCodes();  // Appel de la fonction cheatcode
 
         // Vérifier les conditions de victoire
         if (!player1.isAlive) {
@@ -397,7 +397,7 @@ void CleanupGame(void) {
     UnloadCardTextures(&deckP2);
 
     if (towerArcherTexture.id >0) UnloadTexture(towerArcherTexture);
-    if (towerCannonTexture.id > 0) UnloadTexture(towerCannonTexture);
+    if (inibiteurTexture.id > 0) UnloadTexture(inibiteurTexture);
     if (WarriorTexture.id > 0) UnloadTexture(WarriorTexture) ;
     if (LancerTexture.id > 0) UnloadTexture(LancerTexture) ;
     if (ArcherTexture.id > 0) UnloadTexture (ArcherTexture);
@@ -413,7 +413,7 @@ Player* GetPlayer2(void){
     return &player2;
 }
 
-
+/*
 //Cheat Codes
 void CheatCodes(void){
     //Donne 500 gold au joeurs
@@ -430,4 +430,4 @@ void CheatCodes(void){
         player2.lives += 500;
     }
 
-}
+}*/

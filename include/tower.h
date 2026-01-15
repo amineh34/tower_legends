@@ -8,7 +8,7 @@
 typedef enum { //type enum (liste d'identification)
     TOWER_KING, // = 0
     TOWER_ARCHER, // = 1
-    TOWER_CANNON, // = 2
+    Inibiteur, // = 2
     TOWER_TYPE_COUNT // Permet de connaitre nombre total de types
 } TowerType;
 
