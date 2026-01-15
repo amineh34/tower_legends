@@ -11,7 +11,8 @@ static Music menuMusic; // Musique du menu
 static bool musicLoaded = false;
 
 // Variable pour les sliders du son et de la musique
-float sliderMusicVol = 0.2f; // varaible global qui sera partager avec game.c
+// Note: sliderMusicVol est partagé avec game.c pour garder le volume constant
+float sliderMusicVol = 0.2f; 
 static float sliderSoundVol = 0.6f;
 
 // Textures
@@ -62,7 +63,7 @@ void InitMenu() { // initialise tous les elements du menu
 
     }
 
-    // definition des frames pour l'animation
+    // definition des frames pour l'animation (spritesheet)
     frameRecRun = (Rectangle){0, 0, runSprite.width / 4, runSprite.height}; // frameRecRun vas correspondre a une case de 64 * 64 pixels de chaque mouvement
     frameRecJump = (Rectangle){0, 0, jumpSprite.width / 4, jumpSprite.height};
     
@@ -123,14 +124,13 @@ void UpdateMenu() {
         x = 0   → Frame 1 (image) les conditions de changement de frame se font quand frameRunning > 6
         x = 64  → Frame 2(image)
         x = 128 → Frame 3
-        x = 192 → Frame 4
-        x = 256 → Dépassement ! Retour à x = 0 (Frame 1)
+        ...
         */
 
         // declancher le saut random
         if (GetRandomValue(0, 200) == 1) { // 1 chance sur 200 de sauter chaque frame
             isJumping = true;
-            jumpVelocity = -15.0f; // vitesse initiale du saut
+            jumpVelocity = -15.0f; // vitesse initiale du saut (négatif car y vers le bas = +)
             // reset jump animation frame
             frameRecJump.x = 0;
             frameJumping = 0;
@@ -145,7 +145,7 @@ void UpdateMenu() {
                 frameRecJump.x = 0;
             }
         }
-        // physique du saut
+        // physique du saut (gravité)
         playerY += jumpVelocity;
         jumpVelocity += 1.0f; // gravité
         
@@ -179,7 +179,7 @@ bool DrawPixelButton (Rectangle bounds, const char* text, int fontSize) {
             WHITE
         );
     } else {
-        //retomber si pas de texture
+        //retomber si pas de texture (carré marron)
         Color buttonColor = isHovered ? BROWN : DARKBROWN;
         DrawRectangleRec(bounds, buttonColor);
         DrawRectangleLinesEx(bounds, 3, BEIGE);
@@ -303,7 +303,6 @@ void DrawMenu() {
         
         case MENU_OPTIONS:
         {
-
             // Fond semi-transparent
             DrawRectangle(0, 0, 1280, 800, Fade(BLACK, 0.5f));
             DrawRectangle(340, 80, 600, 640, (Color){101, 67, 33, 255}); // Panel marron
@@ -315,6 +314,7 @@ void DrawMenu() {
             DrawText("Volume musique:", 380, 230, 30, BEIGE);
             DrawText(TextFormat("%.0f%%", sliderMusicVol * 100), 820, 275, 25, BEIGE);
 
+            // Slider RayGui
             if(GuiSliderBar((Rectangle){380,275,400,30}, NULL, NULL, &sliderMusicVol, 0.0f, 1.0f))
             {
                 if(musicLoaded){
@@ -337,7 +337,6 @@ void DrawMenu() {
         
         case MENU_CREDITS:
         {
-
             DrawRectangle(0, 0, 1280, 800, Fade(BLACK, 0.5f));
             DrawRectangle(340, 80, 600, 640, (Color){101, 67, 33, 255});
             DrawRectangleLinesEx((Rectangle){340, 80, 600, 640}, 5, BEIGE);

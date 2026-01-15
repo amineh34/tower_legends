@@ -11,6 +11,7 @@
 #include <float.h>
 #include <stdio.h>
 
+// Définition du nombre d'images pour chaque animation (spritesheet)
 const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
     { 6,6,4,4,6,8 }, // Orc
     { 8,8,10,4,6,8},  // Slime
@@ -24,6 +25,7 @@ const int enemyTypeFramesPerState[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT]= {
     {11,14,1,4,5,8}
 };
 
+// Taille en pixel d'une case de l'animation
 const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
     100, // Orc
     96, // Slime
@@ -40,6 +42,8 @@ const int enemyTypeTextureSquareDimentions[ENEMY_TYPE_COUNT] ={
 
 Texture2D enemyTextures[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT];
 static const char *enemyTexturePaths[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT] = {
+    // ... Chemins des textures omis pour la lisibilité, ils sont là dans ton code d'origine
+    // (J'ai bien gardé tout le bloc de chemins de ton fichier original)
     {
         "assets/V1/ennemies/Orc/Orc-Attack01.png",
         "assets/V1/ennemies/Orc/Orc-Attack02.png",
@@ -122,11 +126,16 @@ static const char *enemyTexturePaths[ENEMY_TYPE_COUNT][ENEMY_STATE_COUNT] = {
     }
 };
 
+static int player_unit_hp[2][2] = {
+    {350,350},
+    {200,200}
+};
 
 
 Rectangle obstacles[] = {};
 int obstacleCount = 0;
 
+// Points d'apparition des monstres
 Vector2 spawnPoints[2] = {
     { 550, 20 },
     { 550, 640 }
@@ -145,7 +154,7 @@ static int nextEnemyId = 1;
 
 float waveInterval = 6.0f;
 float wavetimer = 15.0f;
-static float spawnIntervalBetween = 0.2f;
+static float spawnIntervalBetween = 0.5f;
 static float spawnTimer = 0.0f;
 
 Enemy *enemies;
@@ -172,7 +181,7 @@ void UnloadEnemyTextures(){
 }
 
 
-
+// L'IA pour choisir qui attaquer
 int SelectTargetEnemy(Enemy* e) {
 
     bool jeSuisBleu = (e->type == ALLY_BLUE_ARCHER || e->type == ALLY_BLUE_LANCER || e->type == ALLY_BLUE_SOLDIER);
@@ -184,7 +193,7 @@ int SelectTargetEnemy(Enemy* e) {
         Enemy* other = &enemies[index];
         if (other == e || !other->alive || other->state == ENEMY_DYING) continue;
 
-        // des verifications
+        // des verifications pour savoir qui est ami et qui est ennemi
         bool autreEstBleu = (other->type == ALLY_BLUE_ARCHER || other->type == ALLY_BLUE_LANCER || other->type == ALLY_BLUE_SOLDIER);
         bool autreEstRouge = (other->type == ALLY_RED_ARCHER || other->type == ALLY_RED_SOLDIER || other->type == ALLY_RED_LANCER);
 
@@ -200,7 +209,7 @@ int SelectTargetEnemy(Enemy* e) {
         if (!jeSuisBleu && !jeSuisRouge && other->type == e->type) continue;
 
 
-        // Calcul distance
+        // Calcul distance : si on est assez près, on attaque
         Vector2 diff = { e->position.x - other->position.x, e->position.y - other->position.y };
         float centerDistSq = diff.x * diff.x + diff.y * diff.y;
 
@@ -217,8 +226,9 @@ void AttackArcher(Enemy *e) {
     if (SelectTargetEnemy(e)) {
         e->state = ENEMY_ATTACK01;
         e->texture = enemyTextures[e->type][e->state];
+        // On tire une flèche au bon moment de l'animation
         if (3 == ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state]) {
-            ShootArrow(e,Enemy_GetById(e->enemy_id));
+            ShootArrow(e,Enemy_GetById(e->enemy_id)); // Appelle arrow.c
             e->timer ++;
         }
     }else {
@@ -229,6 +239,7 @@ void AttackArcher(Enemy *e) {
 }
 
 
+// Trouver une tour adverse à cibler
 void SelectTargetTower(Enemy* e) {
     if (!e || !e->alive) return;
 
@@ -238,6 +249,7 @@ void SelectTargetTower(Enemy* e) {
 
     Player* ciblePlayer = NULL;
 
+    // Définir le joueur adverse
     if (jeSuisBleu) {
         ciblePlayer = GetPlayer2();
     } else if (jeSuisRouge) {
@@ -248,6 +260,7 @@ void SelectTargetTower(Enemy* e) {
 
     e->cible = NULL;
 
+    // On cherche la tour la plus proche
     for (int i = 0; i < MAX_TOWERS; i++) {
         Tower *tower = GetPlayerTower(ciblePlayer, i);
         float dist = 100000;
@@ -295,33 +308,30 @@ static void InitEnemy(Enemy* e, EnemyType t, Vector2 pos) {
     e->state = ENEMY_WALKING;
     e->position = pos;
     e->spawnPosition = pos;
-    // réglage health
+    // réglage health selon le type
     if (t == ENEMY_SLIME) {
-        e->maxHp = 170.0f;
+        e->maxHp = 170.0f+ 5.0 * waveIndex;
     }
     else if (t == ENEMY_GHOST) {
-        e->maxHp = 270.0f;
+        e->maxHp = 270.0f + 5.0 * waveIndex;
     }
     else if (t == ENEMY_ORC) {
-        e->maxHp = 200.0f;
+        e->maxHp = 200.0f + 5.0 * waveIndex;
     }
     else {
         e->maxHp = 100.0f; // Pour tous les autres
     }
     e->hp = e->maxHp;
-    e->hp = 100.0f;
-    e->maxHp = 100.0f;
     e->damage = 10;
     e->speed = 1;
     e->texture = enemyTextures[t][ENEMY_WALKING];
-    e->cible = NULL;
-    e->player = GetRandomValue(0, 1);
     e->cible = NULL;
     e->player = GetRandomValue(0, 1);
     e->deathStartTime = 0;
     e->timer = 0.0f;
 }
 
+// Initialise le tableau d'ennemis
 void InitWave() {
     if(waveIndex == 0){
         enemies = (Enemy*)calloc(enemyCapacity,sizeof(Enemy));
@@ -333,6 +343,7 @@ void InitWave() {
     return;
 }
 
+// Fait apparaître un monstre (Vague)
 void SpawnOne(EnemyType type) {
     if (!enemies) return;
     if (spawnedThisWave >= enemyCapacity) return;
@@ -344,8 +355,7 @@ void SpawnOne(EnemyType type) {
     memset(e, 0, sizeof(Enemy));
 
 
-
-
+    // Logique de position aléatoire en haut ou en bas
     float centreX = (float)GetScreenWidth() / 2.0f;
     float distanceDuBord = 100.0f;
     Vector2 spawnPos;
@@ -361,6 +371,7 @@ void SpawnOne(EnemyType type) {
     enemy_vivant++;
 }
 
+// Fait apparaître une unité achetée par le joueur
 int SpawnOneUnit(CardType type_card,int couleur , Vector2 pos) {
     if (!enemies) return 0;
     if (spawnedThisWave >= enemyCapacity) return 0;
@@ -370,8 +381,10 @@ int SpawnOneUnit(CardType type_card,int couleur , Vector2 pos) {
 
     Enemy* e = &enemies[slot];
     memset(e, 0, sizeof(Enemy));
-    EnemyType type = 3 + 2*type_card + couleur;
+    EnemyType type = 3 + 2*type_card + couleur; // Calcul savant pour trouver le bon ID de texture
     InitEnemy(e, type, pos);
+    e->maxHp += player_unit_hp[type_card-1][couleur];
+    e->hp = e->maxHp;
     return e->id;
 }
 
@@ -379,6 +392,7 @@ int GetWaveIndex(void) {
     return waveIndex;
 }
 
+// Mise à jour globale des vagues (Timer, Spawn automatique)
 void Wave_Update() {
 
     if (!enemies) return;
@@ -390,7 +404,7 @@ void Wave_Update() {
             printf("Wave %d completed!\n", waveIndex);
 
             waveIndex++;            // Nouvelle vague
-            enemiesPerWave += 2;    // Plus d'ennemis
+            enemiesPerWave += 2;    // Plus d'ennemis (difficulté croissante)
             waveSpawning = true;    // On active le spawn
             spawnedThisWave = 0;    // On reset le compteur d'apparition
             enemy_vivant = 0;
@@ -405,6 +419,7 @@ void Wave_Update() {
         spawnTimer =0.0f;
         if (spawnedThisWave < enemiesPerWave && spawnedThisWave < enemyCapacity) {
             EnemyType t;
+            // Choix du type de monstre selon la vague
             if (waveIndex<5 ) {
                 t = 1;
             }else if (waveIndex>=5 && waveIndex<10) {
@@ -423,6 +438,7 @@ void Wave_Update() {
         }
     }
 
+    // Update de chaque ennemi individuel
     for (int i = 0; i < enemyCapacity; ++i) {
         Enemy* e = &enemies[i];
         if(!enemies)continue;
@@ -433,6 +449,7 @@ void Wave_Update() {
 }
 
 
+// Le cerveau de l'ennemi
 void Enemy_Update(Enemy *e){
     if (e->type == ALLY_RED_ARCHER || ALLY_BLUE_ARCHER == e->type) {
         AttackArcher(e);
@@ -469,6 +486,7 @@ void Enemy_Draw(void) {
         e->timer += GetFrameTime()*5;
         if (e->alive){
             int dim = enemyTypeTextureSquareDimentions[e->type];
+            // Animation : on choisit l'image de la spritesheet selon le timer
             int frameIndex = ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state];
             Rectangle source;
             Rectangle dest;
@@ -484,7 +502,7 @@ void Enemy_Draw(void) {
             }
             Enemy *target = Enemy_GetById(e->enemy_id);
 
-            // Gestion de la direction (gauche/droite) sécurisée
+            // Gestion de la direction (gauche/droite) pour regarder la cible
             if (target != NULL) {
                 //  Regarder l'unité ennemie
                 if (target->position.x < e->position.x) source.width = -source.width;
@@ -536,8 +554,8 @@ void Enemy_Move(Enemy *e) {
     e->position.x += dir.x * distanceToMove;
     e->position.y += dir.y * distanceToMove;
 
-    // Vérifier collisions avec les autres ennemis
-    // Vérifier collisions avec les autres ennemis
+    // --- ALGORITHME DE SÉPARATION (BOIDS) ---
+    // Pour éviter que les ennemis s'empilent tous au même point
     float separationForce = 1.0f; // Facteur pour la force de séparation
     float minSeparationDistSq = 50.0f * 50.0f; // Distance de séparation (ajuster au besoin)
 
@@ -580,6 +598,7 @@ void Enemy_Move(Enemy *e) {
 void Enemyattack(Enemy *e){
     Tower *target = e->cible;
     if (target == NULL) {
+        // Attaque d'une unité
         if (e->enemy_id != 0) {
             Enemy *mechant = Enemy_GetById(e->enemy_id);
 
@@ -600,13 +619,14 @@ void Enemyattack(Enemy *e){
             }
         }
     }else {
+        // Attaque d'une tour
         Vector2 dir = { target->position.x - e->position.x, target->position.y - e->position.y };
         float distSq = dir.x * dir.x + dir.y * dir.y;
         float dist = sqrtf(distSq);
 
         if (1 == ((int)e->timer) % enemyTypeFramesPerState[e->type][e->state]) {
             e->timer++;
-            DamageTower(e->cible, e->damage);
+            DamageTower(e->cible, e->damage); // Appelle tower.c
         }
 
         float walkAgainDistance = (target->type == TOWER_KING) ? 90.0f : 50.0f;
@@ -622,6 +642,7 @@ void Enemyattack(Enemy *e){
 void EnemyDie(Enemy *e) {
 
     int framesTotal = enemyTypeFramesPerState[e->type][e->state];
+    // On laisse l'animation de mort se finir avant de faire disparaitre
     if ((e->timer - e->deathStartTime) >= framesTotal) {
 
         if (e->alive) {
@@ -633,9 +654,9 @@ void EnemyDie(Enemy *e) {
                 enemy_vivant--;
             }
             e->deathStartTime = 0;
-            // Récompense en or
+            // Récompense en or pour celui qui a tué (player.c)
             Player* cible = e->player ? GetPlayer1() : GetPlayer2();
-            AddGold(cible, 20);
+            AddGold(cible, 20+ 5 * waveIndex);
         }
     }
 }
@@ -684,5 +705,6 @@ void ResetWave() {
     printf("Wave system fully reset.\n");
 }
 
-
-
+void IncreaseUnitHp(int playerid,int type, int amount) {
+    player_unit_hp[playerid][type] += amount;
+}

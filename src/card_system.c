@@ -3,21 +3,16 @@
 #include <string.h>
 #include "arrow.h"
 #include "wave.h"
-
-// Ajouts nécessaires pour le système de placement (venant du code 1)
 #include "tower.h"
 #include "raylib.h"
 #include "raymath.h"
 
-// --- PROTOTYPES & GLOBALES POUR LE PLACEMENT (Code 1) ---
 
 void UpdateTowerSpotSelection(CardDeck *deck);
-
 bool TryPlaceTowerFromCard(CardDeck *deck, Player *player, Texture2D towerTexture);
-
 void DrawTowerPlacementIndicator(CardDeck *deck);
 
-// Positions fixes pour les tours de chaque joueur
+// Positions pré-définies où les joueurs peuvent construire (slots fixes sur la map)
 static Vector2 player1TowerSpots[6] = {
     {190, 280}, {315, 280},
     {190, 380}, {315, 380},
@@ -29,16 +24,17 @@ static Vector2 player2TowerSpots[6] = {
     {980, 480}, {1105, 480}
 };
 
-// Index de la position sélectionnée pour chaque joueur (0 = J1, 1 = J2)
+// Mémorise quel spot est actuellement visé par chaque joueur
 static int selectedTowerSpotIndex[2] = {0, 0};
 
 
+// Définition des données de chaque carte (Nom, Coût, Image)
 static const struct {
     const char *name;
     int cost;
     CardContentType contentType;
-    const char* BluetexturePath; // chemin adresse des textures bleus
-    const char* RedtexturePath; // chemin adresse des textures red
+    const char *BluetexturePath; // chemin adresse des textures
+    const char *RedtexturePath;
 } cardData[CARD_COUNT] = {
     {
         .name = "Archer",
@@ -69,43 +65,44 @@ static const struct {
         .RedtexturePath = "assets/textures/cards/CarteArcherTowerRed.png"
     },
     {
-        .name = "Tour Cannon",
-        .cost = 200,
+        .name = "Inibiteur",
+        .cost = 500,
         .contentType = CARD_CONTENT_TOWER,
-        .BluetexturePath = "assets/textures/cards/CarteCanonLeft.png",
-        .RedtexturePath = "assets/textures/cards/CarteCanonRight.png"
+        .BluetexturePath = "assets/textures/cards/CarteBlueInib.png",
+        .RedtexturePath = "assets/textures/cards/CarteRedInib.png"
     }
 };
 
 
+// Initialisation du deck d'un joueur au début de la partie
 void InitCardDeck(CardDeck *deck, Vector2 position, int playerID) {
     deck->position = position;
     deck->selectedCardIndex = -1;
     deck->highlightedCardIndex = 0; // par defaut la premiere carte est survolée
     deck->texturesLoaded = false;
     deck->playerID = playerID;
-    deck->archerLevel = 0;
 
     //largeur et espacement des tours
     float cardWidth = 100;
     float cardHeight = 195;
-    float spacing = -25;
+    float spacing = -25; // Chevauchement pour le style
 
-    // Initialiser chaque carte
+    // Boucle pour créer les objets "Carte"
     for (int i = 0; i < CARD_COUNT; i++) {
         Card *card = &deck->cards[i]; // pointeur vers la carte actuelle
         card->type = (CardType) i;
         card->contentType = cardData[i].contentType;
-        card->towerType = (i == 0) ? TOWER_ARCHER : TOWER_CANNON;
-        // assigner le type de tour si le index est 0 tours archer sinon tour cannon
+        card->towerType = (i == 0) ? TOWER_ARCHER : INIBITEUR;
+        // assigner le type de tour si le index est 0 tours archer sinon inibiteur
         card->name = cardData[i].name;
         card->cost = cardData[i].cost;
         card->selected = false;
+        card->level = 0;
 
         // Assigner le type de tour/unité correspondant
         if (card->contentType == CARD_CONTENT_TOWER) {
             if (i == 3) card->towerType = TOWER_ARCHER;
-            else if (i == 4) card->towerType = TOWER_CANNON;
+            else if (i == 4) card->towerType = INIBITEUR;
         }
 
         // Position de la carte avec une boucle pour les coller les unes aux autres
@@ -123,8 +120,8 @@ void InitCardDeck(CardDeck *deck, Vector2 position, int playerID) {
 void LoadCardTextures(CardDeck *deck) {
     for (int i = 0; i < CARD_COUNT; i++) {
         // 1. Texture de la carte (UI) - selon le joeur (Code 2)
-        const char* cardTexturePath = (deck->playerID == 0) ? 
-            cardData[i].BluetexturePath : 
+        const char* cardTexturePath = (deck->playerID == 0) ?
+            cardData[i].BluetexturePath :
             cardData[i].RedtexturePath;
 
         deck->cards[i].texture = LoadTexture(cardTexturePath);
@@ -134,7 +131,8 @@ void LoadCardTextures(CardDeck *deck) {
             TraceLog(LOG_ERROR, "Impossible de charger la texture de la carte '%s' !", cardData[i].name);
         }
 
-        // 2. Texture du bâtiment (Asset) - Code 1 (Nécessaire pour l'indicateur de placement)
+        // 2. Texture du bâtiment (L'image qui sera posée sur la map)
+        // On distingue J1 (Bleu) et J2 (Rouge) pour charger les bons assets
         const char *assetPath = NULL;
         if (strcmp(deck->cards[i].name, "Tour Archer") == 0) {
             if (deck->playerID == 0) {
@@ -146,13 +144,13 @@ void LoadCardTextures(CardDeck *deck) {
             }
         }
 
-        if (strcmp(deck->cards[i].name, "Tour Cannon") == 0) {
+        if (strcmp(deck->cards[i].name, "Inibiteur") == 0) {
             if (deck->playerID == 0) {
                 // J1 Blue
-                assetPath = "assets/V1/batiment/CanonTower/bluecanon.png";
+                assetPath = "assets/V1/batiment/InibTower/BlueInib.png";
             } else {
                 // J2 red
-                assetPath = "assets/V1/batiment/CanonTower/redcanon.png";
+                assetPath = "assets/V1/batiment/InibTower/RedInib.png";
             }
         }
 
@@ -201,8 +199,8 @@ void SelectCard(CardDeck *deck, int index) {
     TraceLog(LOG_INFO, "Carte '%s' sélectionnée.", deck->cards[index].name);
 }
 
-// --- CONFIRMATION (Fusion : SpawnOneUnit du Code 2 + Mode Placement du Code 1) ---
 
+// Le gros morceau : quand le joueur valide son achat
 void ConfirmSelection(CardDeck *deck, Player *player) {
     if (deck->selectedCardIndex < 0 && deck->highlightedCardIndex >= CARD_COUNT) return;
 
@@ -210,67 +208,44 @@ void ConfirmSelection(CardDeck *deck, Player *player) {
     int targetIndex = (deck->selectedCardIndex != -1) ? deck->selectedCardIndex : deck->highlightedCardIndex;
     Card *card = &deck->cards[targetIndex];
 
-    //verifier si le joueur a assez d'argent
+    // On check d'abord le porte-monnaie via player.c
     if (player->gold < card->cost) {
         TraceLog(LOG_INFO, "J%d: Pas assez d'or pour '%s' (Besoin: %d$, Possède: %d$)", deck->playerID + 1, card->name,
                  card->cost, player->gold);
         return;
     }
 
-
+    // Cas 1 : C'est une UNITÉ (Soldat, Archer...)
     if (card->contentType == CARD_CONTENT_UNIT) {
-        if (card->type == CARD_ARCHER) {
-            // Vérifier si on a déjà atteint le niveau max (3)
-            if (deck->archerLevel >= 10) {
-                TraceLog(LOG_INFO, "J%d: Niveau max atteint pour les archers !", deck->playerID + 1);
-                return; // On empêche l'achat
-            }
+        if (card->level >= 10) {
+            TraceLog(LOG_INFO, "J%d: Niveau max atteint pour les archers !", deck->playerID + 1);
+            return; // On empêche l'achat
+        }
 
-            // le cout d'achat augemante de 500 à chaque fois
-            int currentCost = card->cost + (deck->archerLevel * 500);
+        // le cout d'achat augemante de 500 à chaque fois
+        int currentCost = card->cost + (card->level * 500);
 
-            if (player->gold >= currentCost) {
-                SpendGold(player, currentCost);
+        if (player->gold >= currentCost) {
+            SpendGold(player, currentCost); // On paye
 
-                // Augmenter le niveau
-                deck->archerLevel++;
-
-                // Augmenter le damage des fleches
+            // Augmenter le niveau
+            card->level++;
+            if (card->type == CARD_ARCHER) {
                 IncreaseArrowDamage(deck->playerID, 25);
-
-                TraceLog(LOG_INFO, "J%d: Archers améliorés au niveau %d ! Dégâts augmentés.", deck->playerID + 1,
-                         deck->archerLevel);
-            } else {
-                TraceLog(LOG_INFO, "Pas assez d'or pour améliorer l'archer (Coût: %d)", currentCost);
+            }else {
+                IncreaseUnitHp(deck->playerID,card->type-1,50);
             }
-            DeselectAllCards(deck);
-            return;
-        }
 
-
-        Vector2 spawnPos;
-        if (deck->playerID == 0) {
-            spawnPos = (Vector2){200, 400};
         } else {
-            spawnPos = (Vector2){1080, 400};
+            TraceLog(LOG_INFO, "Pas assez d'or pour améliorer l'archer (Coût: %d)", currentCost);
         }
-
-
-        if (card->type != CARD_ARCHER) {
-            SpendGold(player, card->cost);
-            // Créer l'unité (Warrior ou Lancer)
-            SpawnOneUnit(card->type, player->id, spawnPos);
-
-            TraceLog(LOG_INFO, "J%d: Unité '%s' spawn à (%.0f, %.0f)",
-                     deck->playerID + 1, card->name, spawnPos.x, spawnPos.y);
-        } else {
-            TraceLog(LOG_INFO, "J%d: Archer acheté mais ne spawn pas sur la map.", deck->playerID + 1);
-        }
-    } else if (card->contentType == CARD_CONTENT_TOWER) {
-        SelectCard(deck, targetIndex);
-        TraceLog(LOG_INFO, "J%d: Tour '%s' prête à être placée. Choisissez un emplacement !",
-                 deck->playerID + 1, card->name);
+        DeselectAllCards(deck);
+        return;
     }
+
+    SelectCard(deck, targetIndex);
+    TraceLog(LOG_INFO, "J%d: Tour '%s' prête à être placée. Choisissez un emplacement !",
+             deck->playerID + 1, card->name);
 }
 
 void DeselectAllCards(CardDeck *deck) {
@@ -298,10 +273,11 @@ bool HasCardSelected(CardDeck *deck) {
 }
 
 
+// Mise à jour de la logique du deck (navigation clavier)
 void UpdateCardDeck(CardDeck *deck, Player *player) {
     if (!player->isAlive) return;
 
-    // --- A. MODE PLACEMENT (Si une carte TOUR est sélectionnée - Ajout Code 1) ---
+    // --- A. MODE PLACEMENT (Une tour est sélectionnée) ---
     if (HasCardSelected(deck) && deck->cards[deck->selectedCardIndex].contentType == CARD_CONTENT_TOWER) {
         // Protection index
         if (deck->selectedCardIndex < 0 || deck->selectedCardIndex >= CARD_COUNT) {
@@ -325,6 +301,7 @@ void UpdateCardDeck(CardDeck *deck, Player *player) {
             Player *targetPlayer = player;
             if (targetPlayer) {
                 Texture2D towerTex = deck->cards[deck->selectedCardIndex].assetTexture;
+                // On essaie de poser la tour
                 bool placed = TryPlaceTowerFromCard(deck, targetPlayer, towerTex);
                 if (placed) TraceLog(LOG_INFO, "Tour placée !");
             }
@@ -333,9 +310,9 @@ void UpdateCardDeck(CardDeck *deck, Player *player) {
         return; // On bloque la navigation normale pendant le placement
     }
 
-    // --- B. MODE NAVIGATION ---
+    // --- B. MODE NAVIGATION (On choisit une carte) ---
 
-    // Pour les commandes du Joueur 1
+    // Pour les commandes du Joueur 1 (Q/D/Espace)
     if (deck->playerID == 0) {
         if (IsKeyPressed(KEY_Q) || IsKeyPressed(KEY_A)) {
             deck->highlightedCardIndex--;
@@ -352,7 +329,7 @@ void UpdateCardDeck(CardDeck *deck, Player *player) {
             DeselectAllCards(deck);
         }
     }
-    // Pour les commandes du Joueur 2
+    // Pour les commandes du Joueur 2 (Flèches/Entrée)
     else if (deck->playerID == 1) {
         if (IsKeyPressed(KEY_LEFT)) {
             deck->highlightedCardIndex--;
@@ -371,7 +348,7 @@ void UpdateCardDeck(CardDeck *deck, Player *player) {
     }
 }
 
-// --- DESSIN (Base Code 2 + Ajout Indicateur Code 1) ---
+// --- DESSIN ---
 
 void DrawCardDeck(CardDeck *deck, Player *player) {
     for (int i = 0; i < CARD_COUNT; i++) {
@@ -385,6 +362,7 @@ void DrawCardDeck(CardDeck *deck, Player *player) {
         Color borderColor = BLACK;
         float thickness = 2;
 
+        // Gestion des bordures pour montrer la sélection
         if (isSelected) {
             borderColor = GOLD;
             thickness = 5;
@@ -402,6 +380,7 @@ void DrawCardDeck(CardDeck *deck, Player *player) {
         // Texture de la carte
         if (card->texture.id > 0) {
             Rectangle source = {0, 0, (float) card->texture.width, (float) card->texture.height};
+            // Petit ajustement de position pour centrer l'image
             Rectangle dest = {
                 card->bounds.x - 15,
                 card->bounds.y - 12,
@@ -410,6 +389,7 @@ void DrawCardDeck(CardDeck *deck, Player *player) {
             };
             DrawTexturePro(card->texture, source, dest, (Vector2){0, 0}, 0.0f, WHITE);
         } else {
+            // Fallback si pas d'image
             Vector2 center = {
                 card->bounds.x + card->bounds.width / 2,
                 card->bounds.y + 50
@@ -418,9 +398,11 @@ void DrawCardDeck(CardDeck *deck, Player *player) {
             DrawCircleV(center, 30, circleColor);
         }
 
-        // Bordure
+        // Bordure finale
         DrawRectangleLinesEx(card->bounds, thickness, borderColor);
-        if (card->type == CARD_ARCHER) {
+        
+        // Affichage des barres de niveau pour l'Archer
+        if (card->contentType == CARD_CONTENT_UNIT) {
             int maxLevel = 10;
             float barWidth = (card->bounds.width - 10) / maxLevel;
             float barHeight = 10;
@@ -429,9 +411,9 @@ void DrawCardDeck(CardDeck *deck, Player *player) {
 
             for (int j = 0; j < maxLevel; j++) {
                 Rectangle barRec = {startX + j * barWidth, startY, barWidth - 2, barHeight};
-                Color barColor = (j < deck->archerLevel) ? GREEN : DARKGRAY;
+                Color barColor = (j < card->level) ? GREEN : DARKGRAY;
 
-                if (deck->archerLevel >= 10) barColor = GOLD;
+                if (card->level >= 10) barColor = GOLD;
 
                 DrawRectangleRec(barRec, barColor);
                 DrawRectangleLinesEx(barRec, 1, BLACK);
@@ -443,36 +425,35 @@ void DrawCardDeck(CardDeck *deck, Player *player) {
         int textX = card->bounds.x + (card->bounds.width - textWidth) / 2;
         DrawText(card->name, textX, card->bounds.y + card->bounds.height - 30, 1, WHITE);
 
-        // Coût de la carte
-        //
+        // Affichage du prix
         int displayCost = card->cost;
         const char *costText;
 
-        if (card->type == CARD_ARCHER) {
-            if (deck->archerLevel >= 10) {
+        if(card->contentType == CARD_CONTENT_UNIT)  {
+            if (card->level >= 10) {
                 costText = "MAX";
             } else {
                 // Prix augmenté de 500 par niveau
-                displayCost = card->cost + (deck->archerLevel * 500);
+                displayCost = card->cost + (card->level * 500);
                 costText = TextFormat("%d$", displayCost);
             }
         } else {
             costText = TextFormat("%d$", card->cost);
         }
 
-        // Vérification si on a assez d'or
-        bool canAffordDynamic = (player->gold >= displayCost) && (deck->archerLevel < 10 || card->type != CARD_ARCHER);
+        // Vérification si on a assez d'or (couleur verte ou rouge du prix)
+        bool canAffordDynamic = (player->gold >= displayCost) && (card->level < 10 || card->type != CARD_ARCHER);
 
         int costWidth = MeasureText(costText, 14);
         int costX = card->bounds.x + (card->bounds.width - costWidth) / 2;
         Color costColor = canAffordDynamic ? LIME : RED;
 
-        if (card->type == CARD_ARCHER && deck->archerLevel >= 10) costColor = GOLD;
+        if (card->type == CARD_ARCHER && card->level >= 10) costColor = GOLD;
 
         DrawText(costText, costX, card->bounds.y + card->bounds.height - 15, 12, costColor);
     }
 
-    // Commandes
+    // Affiche les instructions clavier
     const char *controls = (deck->playerID == 0)
                                ? "J1: Q/A - Gauche/Droite | Espace - Confirmer | S - Annuler"
                                : "J2: <-/-> - Gauche/Droite | Entrée - Confirmer | Bas - Annuler";
@@ -485,7 +466,7 @@ void DrawCardDeck(CardDeck *deck, Player *player) {
                  controlsX, deck->position.y - 40, 14, YELLOW);
         DrawText(controls, controlsX, deck->position.y - 22, 12, LIGHTGRAY);
 
-        // --- AJOUT : Indicateur de placement (Code 1) ---
+        // --- AJOUT : Indicateur de placement (le fantôme de la tour) ---
         if (GetSelectedCardContentType(deck) == CARD_CONTENT_TOWER) {
             DrawTowerPlacementIndicator(deck);
         }
@@ -494,7 +475,7 @@ void DrawCardDeck(CardDeck *deck, Player *player) {
     }
 }
 
-// --- LOGIQUE PLACEMENT (Copié du Code 1 car manquant dans Code 2) ---
+// --- LOGIQUE PLACEMENT ---
 
 void UpdateTowerSpotSelection(CardDeck *deck) {
     if (!HasCardSelected(deck) || deck->cards[deck->selectedCardIndex].contentType != CARD_CONTENT_TOWER)
@@ -526,6 +507,7 @@ void UpdateTowerSpotSelection(CardDeck *deck) {
     }
 }
 
+// Essaie de valider la position de la tour
 bool TryPlaceTowerFromCard(CardDeck *deck, Player *player, Texture2D towerTexture) {
     if (!deck || !player) return false;
     if (deck->selectedCardIndex < 0 || deck->selectedCardIndex >= CARD_COUNT) return false;
@@ -533,6 +515,7 @@ bool TryPlaceTowerFromCard(CardDeck *deck, Player *player, Texture2D towerTextur
     Card *card = &deck->cards[deck->selectedCardIndex];
     if (card->contentType != CARD_CONTENT_TOWER) return false;
 
+    // Re-vérification de l'or
     if (!CanAffordTower(player, card->towerType)) {
         TraceLog(LOG_INFO, "J%d: Pas assez d'or pour acheter %s", player->id + 1, card->name);
         return false;
@@ -545,7 +528,7 @@ bool TryPlaceTowerFromCard(CardDeck *deck, Player *player, Texture2D towerTextur
 
     Vector2 placementPos = spots[spotIdx];
 
-    // Vérifier collision
+    // Vérifier collision : y'a t-il déjà une tour ici ?
     for (int i = 0; i < MAX_TOWERS; i++) {
         if (player->towers[i].active) {
             float d = Vector2Distance(player->towers[i].position, placementPos);
@@ -556,7 +539,7 @@ bool TryPlaceTowerFromCard(CardDeck *deck, Player *player, Texture2D towerTextur
         }
     }
 
-    // Acheter/Placer
+    // Tout est bon, on appelle BuyTower dans player.c
     if (BuyTower(player, card->towerType, placementPos, towerTexture)) {
         DeselectAllCards(deck);
         return true;
@@ -565,6 +548,7 @@ bool TryPlaceTowerFromCard(CardDeck *deck, Player *player, Texture2D towerTextur
 }
 
 
+// Dessine le "fantôme" de la tour pendant qu'on choisit où la mettre
 void DrawTowerPlacementIndicator(CardDeck *deck) {
     // 1. Vérifications de base
     if (!HasCardSelected(deck)) return;
@@ -593,7 +577,6 @@ void DrawTowerPlacementIndicator(CardDeck *deck) {
 
     // 4. APPEL DE LA FONCTION DE TOWER.C
     // On utilise une couleur un peu transparente (Fade) pour montrer que c'est un "fantôme"
-    // Si tu la veux totalement opaque, remplace "Fade(WHITE, 0.7f)" par "WHITE"
     DrawTower(&previewTower, Fade(WHITE, 0.7f));
 
     // 5. Indicateur de sélection au sol (le cercle vert)

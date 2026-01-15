@@ -6,7 +6,7 @@
 
 #define MAX_TOWERS 7
 #define STARTING_GOLD 3000
-#define STARTING_LIVES 500
+#define STARTING_LIVES 1500
 
 typedef enum {
     PLAYER_1 = 0,

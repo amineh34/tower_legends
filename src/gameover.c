@@ -4,7 +4,10 @@
 #include "player.h"
 #include "start.h"
 #include <stddef.h>
+#include <stdio.h>
 
+#include "arrow.h"
+#include "menu.h"
 #include "wave.h"
 
 
@@ -32,7 +35,8 @@ void InitGameOver(){
 void UpdateGameOver(){
     //si on appuye sur ENTER on reviens sur le menu
     if (IsKeyPressed(KEY_ENTER)){
-        gameState= STATE_MENU;
+        gameState= STATE_MENU; // Retour à la case départ
+        // On remet tout à zéro pour une nouvelle partie
         ResetPlayer(GetPlayer1());
         ResetPlayer(GetPlayer2());
         ResetWave();
@@ -41,6 +45,12 @@ void UpdateGameOver(){
     }
     //si on appuye sur X on quitte le jeu
     if (IsKeyPressed(KEY_X)){
+        printf("coucou");
+        UnloadEnemyTextures();
+        UnloadArrows();
+        CleanupMenu();
+        CloseAudioDevice();
+        CloseWindow();
         CloseWindow();
     }
 }

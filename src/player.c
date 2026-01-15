@@ -2,6 +2,7 @@
 #include "player.h"
 #include "tower.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "wave.h"
@@ -52,7 +53,7 @@ bool SpendGold(Player* player, int amount){
     return false;
 }
 
-//Retirer des vies au joueur
+//Retirer des vies au joueur (Appelé quand la tour du Roi prend des dégâts)
 void LoseLife(Player* player, int amount){
     if(!player->isAlive) return;
 
@@ -96,6 +97,7 @@ bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D textur
     //Trouver un slot libre pour la tour
     for (int i = 0; i < MAX_TOWERS; i++){
         if(!player->towers[i].active){
+            // On crée la tour via la fonction de tower.c
             player->towers[i] = CreateTower(type, position, player->id, texture);
             player->towerCount++;
             TraceLog(LOG_INFO, "Joueur %d: Tour %s achetée à (%.0f/%.0f)",
@@ -103,7 +105,7 @@ bool BuyTower(Player* player, TowerType type, Vector2 position, Texture2D textur
             return true;
         }
     }
-    //Remboursement si on arrive jusqu'ici
+    //Remboursement si on arrive jusqu'ici (par sécurité)
         AddGold(player, cost);
         return false;
 }
@@ -134,12 +136,12 @@ void DrawPlayerHUD(Player* player, Vector2 position){
     DrawText(TextFormat("    : %d", player->gold),    
     position.x, position.y + 30, 25, GOLD);
 
-    //Afficher les vies
+    //Afficher les vies avec couleur dynamique
     Color livesColor = GREEN;
-    if(player->lives <= 50){
+    if(player->lives <= 100){
         livesColor = RED;
     }
-    else if(player->lives <= 200){
+    else if(player->lives <= 500){
         livesColor = ORANGE;
     }
 
@@ -163,13 +165,14 @@ void CheckDestroyedTowers(Player* player){
     for(int i = 0; i < MAX_TOWERS; i++){
         if(player->towers[i].active && player->towers[i].health <= 0){
             if (player->towers[i].type == TOWER_ARCHER) {
+                // Si la tour meurt, on tue aussi l'archer associé (via wave.c)
                 DespawnUnit(Enemy_GetById(player->towers[i].archer_id));
             }
             player->towers[i].active = false;
             player->towerCount--;
             //Si tour du ROI
             if(player->towers[i].type == TOWER_KING){
-                player->isAlive = false;
+                player->isAlive = false; // Game Over
                 TraceLog(LOG_INFO,"Joueur %d: Tour du ROI détruite! GAME OVER!", player->id + 1);
             }
             else{ 
@@ -203,4 +206,17 @@ Tower* GetKingTower(Player* player){
         }
     }
     return NULL;
+}
+
+void UpdatePlayerTowers(Player *p,float dt) {
+    for(int i = 0; i < MAX_TOWERS; i++) {
+        Tower *t = &p->towers[i];
+        if (t->type == INIBITEUR && t->active) {
+            t->timer+=dt;
+            if (t->timer >4.0) {
+                SpawnOneUnit(rand()%2 ? CARD_LANCER : CARD_SOLDIER, p->id, t->position);
+                t->timer = 0;
+            }
+        }
+    }
 }

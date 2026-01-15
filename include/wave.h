@@ -71,6 +71,7 @@ void Enemy_Draw(void);
 Enemy *Enemy_GetById(int id);
 void Enemy_Damage(Enemy* e, float amount);
 void Enemy_Kill(Enemy* e);
+void DespawnUnit(Enemy *e);
 void Enemy_SetTarget(Enemy* e, Tower* target);
 void Enemy_SetPlayer(Player* player);
 Rectangle EnemyHitbox(Enemy* e);
@@ -81,6 +82,7 @@ void Enemyattack(Enemy *e);
 void EnemyDie(Enemy *e);
 void ResetWave();
 int GetWaveIndex(void);
+void IncreaseUnitHp(int playerid,int type, int amount);
 
 
 

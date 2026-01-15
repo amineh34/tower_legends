@@ -28,12 +28,12 @@ int main() {
     InitAudioDevice();
     SetTargetFPS(60);
 
-    // Charge l'image du curseur de la souris
+    // Charge l'image du curseur de la souris personnalisé
     Image cursorImg = LoadImage("assets/textures/cursor.png");
     Texture2D cursorTex = LoadTextureFromImage(cursorImg);
     UnloadImage(cursorImg);
 
-    // On cache le curseur natif
+    // On cache le curseur natif de Windows
     HideCursor();
    
 
@@ -46,24 +46,25 @@ int main() {
 
     BeginDrawing();
 
+    // -- LA MACHINE À ÉTATS --
     if (gameState == STATE_MENU) {
-        UpdateMenu();
-        DrawMenu();
+        UpdateMenu(); // Logique du menu
+        DrawMenu();   // Affichage du menu
     }
     else if (gameState == STATE_GAME) {
-        UpdateGame();
-        DrawGame();
-        Enemy_Draw();
-        DrawArrows();
+        UpdateGame(); // Logique du jeu
+        DrawGame();   // Affichage du jeu
+        Enemy_Draw(); // Affichage des ennemis (wave.c)
+        DrawArrows(); // Affichage des flèches (arrow.c)
     }
     else if (gameState == STATE_GAME_OVER) {
         UpdateGameOver();
         DrawGameOver();
-        gameState == STATE_MENU;
+        gameState == STATE_MENU; // Petite sécurité
     }
 
 
-    // → CETTE PARTIE, TU LA GARDES
+    // → DESSIN DU CURSEUR PAR DESSUS TOUT
     Vector2 mousePos = GetMousePosition();
     DrawTexture(cursorTex, mousePos.x, mousePos.y, WHITE);
 
@@ -76,5 +77,3 @@ int main() {
     CloseWindow();
     return 0;
 }
-
-

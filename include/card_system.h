@@ -22,7 +22,7 @@ typedef enum {
     CARD_SOLDIER,
     CARD_LANCER,
     CARD_TOUR_ARCHER,
-    CARD_TOUR_CANNON,
+    CARD_INIBITEUR,
     CARD_COUNT // nombre de carte achetable
 } CardType;
 
@@ -38,6 +38,7 @@ typedef struct {
     Texture2D texture; // texture de la carte
     Texture2D assetTexture; // L'image de la tour à placer sur le terrain
     Color tint; // couleur de la carte
+    int level;
 } Card;
 
 // Gestionnaire de cartes pour un joueur en gros le deck de cartes
@@ -48,7 +49,6 @@ typedef struct {
     Vector2 position; // position de départ pour dessiner les cartes
     bool texturesLoaded; // si les textures sont chargées
     int playerID; // ID du joueur propriétaire du deck 0 si c'est J1 et 1 si J2
-    int archerLevel;
 } CardDeck;
 
 // Initialiser le deck de cartes pour un joueur

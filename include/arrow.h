@@ -19,7 +19,7 @@ void InitArrows();
 void ShootArrow(Enemy *archer, Enemy *enemy);
 void DrawArrows();
 void UpdateArrows();
-void UnloadArrow();
+void UnloadArrows();
 void IncreaseArrowDamage(int playerID, int amount);
 
 
