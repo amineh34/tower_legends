@@ -294,7 +294,7 @@ void DrawGame(void) {
         );
     }
 
-    DrawText(TextFormat("Wave: %d", GetWaveIndex()-1), 600, 10, 25, WHITE);
+    DrawText(TextFormat("Wave: %d", GetWaveIndex()-1), 600, 10, 25, BLACK);
 
     if (heartLoaded) {
         DrawTexturePro(
