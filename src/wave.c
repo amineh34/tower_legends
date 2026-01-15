@@ -346,7 +346,17 @@ void SpawnOne(EnemyType type) {
 
 
 
-    Vector2 spawnPos = spawnPoints[rand() % 2];
+    float centreX = (float)GetScreenWidth() / 2.0f;
+    float distanceDuBord = 100.0f;
+    Vector2 spawnPos;
+    if (GetRandomValue(0, 1) == 0) {
+        spawnPos = (Vector2){ centreX, distanceDuBord };
+    } else {
+        spawnPos = (Vector2){ centreX, (float)GetScreenHeight() - distanceDuBord };
+    }
+
+
+
     InitEnemy(e, type, spawnPos);
     enemy_vivant++;
 }
