@@ -198,6 +198,7 @@ void UpdateGame(void) {
         CheckDestroyedTowers(&player2);
         UpdateCardDeck(&deckP1, &player1);
         UpdateCardDeck(&deckP2, &player2);
+        CheatCodes();  // Appel de la fonction cheatcode
 
         // Vérifier les conditions de victoire
         if (!player1.isAlive) {
@@ -410,4 +411,23 @@ Player* GetPlayer1(void){
 
 Player* GetPlayer2(void){
     return &player2;
+}
+
+
+//Cheat Codes
+void CheatCodes(void){
+    //Donne 500 gold au joeurs
+    if (IsKeyPressed(KEY_R)){
+        AddGold(&player1, 500);
+    }
+    if (IsKeyPressed(KEY_P)){
+        AddGold(&player2, 500);
+    }
+    if (IsKeyPressed(KEY_E)){
+        player1.lives += 500;
+    }
+    if (IsKeyPressed(KEY_O)){
+        player2.lives += 500;
+    }
+
 }

@@ -37,37 +37,43 @@ static const struct {
     const char *name;
     int cost;
     CardContentType contentType;
-    const char *texturePath; // chemin adresse des textures
+    const char* BluetexturePath; // chemin adresse des textures bleus
+    const char* RedtexturePath; // chemin adresse des textures red
 } cardData[CARD_COUNT] = {
     {
         .name = "Archer",
         .cost = 500,
         .contentType = CARD_CONTENT_UNIT,
-        .texturePath = "assets/textures/cards/bluearcher.png"
+        .BluetexturePath = "assets/textures/cards/bluearcher.png",
+        .RedtexturePath = "assets/textures/cards/redarcher.png"
     },
     {
         .name = "Warrior",
         .cost = 75,
         .contentType = CARD_CONTENT_UNIT,
-        .texturePath = "assets/textures/cards/bluewarrior.png"
+        .BluetexturePath = "assets/textures/cards/bluewarrior.png",
+        .RedtexturePath = "assets/textures/cards/redwarrior.png"
     },
     {
         .name = "Lancer",
         .cost = 60,
         .contentType = CARD_CONTENT_UNIT,
-        .texturePath = "assets/textures/cards/bluelancer.png"
+        .BluetexturePath = "assets/textures/cards/bluelancer.png",
+        .RedtexturePath = "assets/textures/cards/redlancer.png"
     },
     {
         .name = "Tour Archer",
         .cost = 100,
         .contentType = CARD_CONTENT_TOWER,
-        .texturePath = "assets/textures/cards/CarteArcherTowerBlue.png"
+        .BluetexturePath = "assets/textures/cards/CarteArcherTowerBlue.png",
+        .RedtexturePath = "assets/textures/cards/CarteArcherTowerRed.png"
     },
     {
         .name = "Tour Cannon",
         .cost = 200,
         .contentType = CARD_CONTENT_TOWER,
-        .texturePath = "assets/textures/cards/CarteCanonLeft.png"
+        .BluetexturePath = "assets/textures/cards/CarteCanonLeft.png",
+        .RedtexturePath = "assets/textures/cards/CarteCanonRight.png"
     }
 };
 
@@ -116,8 +122,12 @@ void InitCardDeck(CardDeck *deck, Vector2 position, int playerID) {
 
 void LoadCardTextures(CardDeck *deck) {
     for (int i = 0; i < CARD_COUNT; i++) {
-        // 1. Texture de la carte (UI) - Code 2
-        deck->cards[i].texture = LoadTexture(cardData[i].texturePath);
+        // 1. Texture de la carte (UI) - selon le joeur (Code 2)
+        const char* cardTexturePath = (deck->playerID == 0) ? 
+            cardData[i].BluetexturePath : 
+            cardData[i].RedtexturePath;
+
+        deck->cards[i].texture = LoadTexture(cardTexturePath);
         if (deck->cards[i].texture.id > 0) {
             TraceLog(LOG_INFO, "Textures de la carte '%s' chargées !", cardData[i].name);
         } else {
