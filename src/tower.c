@@ -35,7 +35,7 @@ static const TowerStats towerStatsBase[TOWER_TYPE_COUNT] = {
         .damage = 25.0f,
         .range = 120.0f,
         .fireRate = 2.0f,
-        .health = 150.0f,
+        .health = 250.0f,
         .maxHealth = 150.0f
     }
 };
@@ -80,13 +80,6 @@ void DamageTower(Tower* tower, float damage){
     if (!tower ->active) return; // si la tour est détruite on sort directement de la fonction
 
     tower -> health -= damage;
-
-    if (tower ->health <= 0) {
-        tower -> health = 0;
-        tower -> active = false;
-        if (tower->type == TOWER_ARCHER)EnemyDie(Enemy_GetById(tower->archer_id));
-        TraceLog(LOG_INFO, "Tour detruite");
-    }
     // Si c'est la tour du roi, infliger des dégats aux vies du joueur
     if (tower->type == TOWER_KING) {
         Player* owner = (tower->owner == 0) ? GetPlayer1() : GetPlayer2();
@@ -97,11 +90,6 @@ void DamageTower(Tower* tower, float damage){
     }
 }
 
-//mettre a jour le cooldown d'une tour 
-void UpdateTower(Tower* tower, float deltaTime){
-    if (!tower->active) return;
-    tower -> lastShot += deltaTime;
-}
 
 // Dessiner la tour sur la map
 void DrawTower(Tower* tower, Color tint) {
@@ -193,19 +181,7 @@ bool CanTowerShoot(Tower* tower){
     return tower -> lastShot >= tower ->fireRate; // si le temps mesurer depuis le dernier tire est superieur à la capacité de tirer alors a ce moment la la tour sera capable de pouvoir re-tirer 
 }
 
-// une fois que la tour a tirée on a besoin de réinitialiser le cooldown
-void ResetTowerCooldown(Tower* tower) {
-    tower->lastShot = 0.0f;
-}
-/* Explication du systeme de tirs
-    lastShot += deltaTime dans l'idée deltaTime sera le temps ecoulé entre 2 frames par exemple 
-        fireRate = 1.0 seconde
-        deltaTime = 0.016
-        cela prendrais 63 frames pour pouvoir tirer car 0.016 * 63 = 1,008
-        donc pour verifier si on peut tirer il suffit de regarder si 
-        lastShot >= fireRate
-        puis on ire et on a besoin de réinitialiser le cooldown en re mettant
-        le lastShot à 0 puis on recompte avec deltatime ainsi de suite*/
+
 
 
 

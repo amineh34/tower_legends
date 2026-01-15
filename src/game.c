@@ -194,9 +194,6 @@ void UpdateGame(void) {
     }
 
     if(playersInitialized){
-        float deltaTime = GetFrameTime();
-        UpdatePlayerTowers(&player1, deltaTime);
-        UpdatePlayerTowers(&player2, deltaTime);
         CheckDestroyedTowers(&player1);
         CheckDestroyedTowers(&player2);
         UpdateCardDeck(&deckP1, &player1);

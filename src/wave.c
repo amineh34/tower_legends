@@ -640,16 +640,29 @@ void EnemyDie(Enemy *e) {
     }
 }
 
+void DespawnUnit(Enemy *e) {
+    if (!e) return;
+
+    // On coupe court à toute logique : il n'existe plus.
+    e->alive = false;
+    e->state = ENEMY_IDLE;
+    e->cible = NULL;
+
+    // Remise à zéro propre de la case mémoire pour éviter des bugs futurs
+    // (Optionnel mais recommandé si tu réutilises les slots rapidement)
+    e->id = 0;
+}
+
 Enemy *Enemy_GetById(int id) {
-    int i = 0;
-    while (i<=enemyCapacity && enemies[i].id !=id) {
-        i=i+1;
+    if (!enemies) return NULL; // Sécurité si le tableau n'est pas init
+
+    for (int i = 0; i < enemyCapacity; i++) {
+        // On vérifie si l'ennemi est en vie (ou en train de mourir) ET si l'ID correspond
+        if (enemies[i].id == id && (enemies[i].alive || enemies[i].state == ENEMY_DYING)) {
+            return &enemies[i];
+        }
     }
-    if ((enemies[i].id == id) && (enemies[i].alive)) {
-        return &enemies[i];
-    }else {
-        return NULL;
-    }
+    return NULL; // Pas trouvé
 }
 
 void ResetWave() {
