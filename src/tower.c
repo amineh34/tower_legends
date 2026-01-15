@@ -15,8 +15,8 @@ static const TowerStats towerStatsBase[TOWER_TYPE_COUNT] = {
         .damage = 0.0f,
         .range = 0.0f,
         .fireRate = 0.0f, // temps a attendre entre 2 tirs
-        .health = 500.0f,
-        .maxHealth = 500.0f
+        .health = 1500.0f,
+        .maxHealth = 1500.0f
     },
     {
         .type = TOWER_ARCHER,
@@ -29,14 +29,14 @@ static const TowerStats towerStatsBase[TOWER_TYPE_COUNT] = {
         .maxHealth = 100.0f
     },
     {
-        .type = TOWER_CANNON,
-        .name = "Tour Cannon",
-        .cost = 200,
-        .damage = 25.0f,
-        .range = 120.0f,
+        .type = INIBITEUR,
+        .name = "inibiteur",
+        .cost = 500,
+        .damage = 0.0f,
+        .range = 0.0f,
         .fireRate = 2.0f,
-        .health = 250.0f,
-        .maxHealth = 150.0f
+        .health = 200.0f,
+        .maxHealth = 200.0f
     }
 };
 
@@ -70,6 +70,11 @@ Tower CreateTower(TowerType type, Vector2 position, int owner, Texture2D texture
     tower.maxHealth = stats.maxHealth;
     tower.maxHealth = stats.maxHealth;
     tower.texture = texture;
+    tower.timer = 0;
+
+    // Si c'est une tour Archer, on fait apparaître un archer dessus
+
+    // Si c'est une tour Archer, on fait apparaître un archer dessus
     Vector2 pos_archer = (Vector2){position.x,position.y -50};
     if (type == TOWER_ARCHER)tower.archer_id = SpawnOneUnit(CARD_ARCHER,owner,pos_archer);
     return tower;
@@ -143,16 +148,12 @@ void DrawTowerHealthBar(Tower* tower) {
     if (tower->type == TOWER_KING) {
         barX = tower->position.x - barWidth / 2.0f;
         barY = tower->position.y - 130;
-    }
-    // si c'est une tour archer
-    if (tower -> type == TOWER_ARCHER || tower -> type == TOWER_CANNON) {
+    }else {
         barX = (tower->position.x - barHeight - 22);
         barY = tower->position.y + barHeight;
-    }// si c'est une tour canon
-    if (tower -> type == TOWER_CANNON) {
-        barX = (tower->position.x - barHeight - 27);
-        barY = tower->position.y - barHeight *7;
+
     }
+
 
 
     // --- DESSIN ---
@@ -165,23 +166,3 @@ void DrawTowerHealthBar(Tower* tower) {
     DrawRectangle((int)barX, (int)barY, (int)(barWidth * healthPercent), (int)barHeight, healthColor);
     DrawRectangleLines((int)barX, (int)barY, (int)barWidth, (int)barHeight, BLACK);
 }
-
-//Dessin de la range d'une tour 
-void DrawTowerRange(Tower* tower, Color rangeColor) {
-    if (!tower -> active || tower -> type == TOWER_KING) return;
-
-    DrawCircleLines(tower->position.x, tower->position.y, tower->range, rangeColor); // contour du cercle 
-    DrawCircle(tower->position.x, tower->position.y, tower->range, Fade(rangeColor, 0.05f)); // dessin du cercle avec 5% d'opacité plein Possiblement a enlever
-}
-
-
-bool CanTowerShoot(Tower* tower){
-    if (!tower -> active) return false;
-    if (tower -> type == TOWER_KING) return false;
-    return tower -> lastShot >= tower ->fireRate; // si le temps mesurer depuis le dernier tire est superieur à la capacité de tirer alors a ce moment la la tour sera capable de pouvoir re-tirer 
-}
-
-
-
-
-

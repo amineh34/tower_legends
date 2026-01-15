@@ -8,7 +8,7 @@
 typedef enum { //type enum (liste d'identification)
     TOWER_KING, // = 0
     TOWER_ARCHER, // = 1
-    TOWER_CANNON, // = 2
+    INIBITEUR, // = 2
     TOWER_TYPE_COUNT // Permet de connaitre nombre total de types
 } TowerType;
 
@@ -39,6 +39,7 @@ typedef struct { // instance réelle d'une tour
     float maxHealth;
     int archer_id;
     Texture2D texture;
+    float timer;
 } Tower;
 
 // Les fonction getters pour la gestion des tours 
@@ -47,7 +48,6 @@ int GetTowerCost(TowerType type);
 
 Tower CreateTower(TowerType type, Vector2 position, int owner, Texture2D texture);
 void DamageTower(Tower* tower, float damage); //Inflige des degats à une tour
-void UpdateTower(Tower* tower, float deltaTime);
 
 
 // les fonction pour dessiner les tours 

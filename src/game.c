@@ -31,7 +31,7 @@ static Texture2D towerKingTextureP1;
 static Texture2D towerKingTextureP2;
 static bool towerKingTextureLoaded = false;
 
-static int maptype = 1;
+static int maptype = 1; // 1=Normal, 2=Noël, 3=Halloween
 
 // creation des variables des joueurs
 static Player player1;
@@ -42,7 +42,7 @@ static bool playersInitialized = false;
 static CardDeck deckP1;
 static CardDeck deckP2;
 static Texture2D towerArcherTexture;
-static Texture2D towerCannonTexture;
+static Texture2D inibiteurTexture;
 static Texture2D WarriorTexture;
 static Texture2D LancerTexture;
 static Texture2D ArcherTexture;
@@ -60,10 +60,11 @@ static Texture2D RoiRougeTexture;
 static bool RoiRougeLoaded = false;
 
 
-
+// Fonction appelée une fois au début de la partie
 void InitGame(void) {
     gameInitialized = true;
     playersInitialized = false;
+    // On charge la map de base
     mapTexture = LoadTexture("assets/map/mapv2.png");
     mapLoaded = (mapTexture.id > 0);
     gameMusic = LoadMusicStream("assets/sounds/game.mp3"); // musique du jeu chargée
@@ -78,7 +79,8 @@ void InitGame(void) {
     if (mapLoaded) {
         TraceLog(LOG_INFO, "Map chargee !");
         InitWave(); // only once
-        InitArrows();
+        InitArrows(); // Prépare les flèches
+        
         //charger les textures des tours + verifier le chargement
         towerKingTextureP1 = LoadTexture("assets/V1/batiment/blue/Tower.png");
         towerKingTextureP2 = LoadTexture("assets/V1/batiment/red/Tower.png");
@@ -90,29 +92,29 @@ void InitGame(void) {
         }
 
         if(!playersInitialized){
+            // Initialisation via player.c
             player1 = InitPlayer(PLAYER_1);
             player2 = InitPlayer(PLAYER_2);
             playersInitialized = true;
 
             // placer les tours du ROI pour chaque joueur au début de la partie
-            //On positionne les tours de Roi et les joueurs les achetes
+            // On positionne les tours de Roi et les joueurs les achetes (techniquement ça coûte 0)
             Vector2 kingPositionP1 = {60, 350};
             BuyTower(&player1, TOWER_KING, kingPositionP1, towerKingTextureP1);
 
             Vector2 kingPositionP2 = {1220, 350};
             BuyTower(&player2, TOWER_KING, kingPositionP2, towerKingTextureP2);
 
-            //Enemy_SetPlayer(&player1);
-
             TraceLog(LOG_INFO,"Joueurs initialises avec systeme d'economie et chateaux!");
         }
 
         // On initialise les decks de cartes pour chaque joueur et leur textures associées
         towerArcherTexture = LoadTexture("assets/V1/batiment/blue/ArcherTower.png");
-        towerCannonTexture = LoadTexture("assets/V1/batiment/blue/CannonTower.png");
+        inibiteurTexture = LoadTexture("assets/V1/batiment/blue/CannonTower.png");
         WarriorTexture = LoadTexture("assets/textures/cards/bluewarrior.png");
         LancerTexture = LoadTexture("assets/textures/cards/bluelancer.png");
         ArcherTexture = LoadTexture("assets/textures/cards/bluearcher.png");
+        
         InitCardDeck(&deckP1, (Vector2){20, 680}, 0); // position en bas à gauche
         LoadCardTextures(&deckP1);
         InitCardDeck(&deckP2, (Vector2){900, 680}, 1); // position en bas à droite
@@ -122,7 +124,8 @@ void InitGame(void) {
     else {
         TraceLog(LOG_ERROR, "Impossible de charger la map !");
     }
-    // image coin
+    
+    // Chargement des icônes pour le HUD
     coinTexture = LoadTexture("assets/textures/coin.png");
     coinLoaded = (coinTexture.id > 0);
     if (coinLoaded) {
@@ -183,10 +186,12 @@ void InitGame(void) {
     }
 }
 
+// Boucle principale du jeu
 void UpdateGame(void) {
-    // ... other game logic ...
-    Wave_Update();
-    UpdateArrows();
+    // Appel aux fonctions de mise à jour des sous-systèmes
+    Wave_Update(); // Ennemis
+    UpdateArrows(); // Flèches
+    
     if (musicLoaded){
         SetMusicVolume(gameMusic, sliderMusicVol);
         // On met à jour le stream musical
@@ -194,33 +199,40 @@ void UpdateGame(void) {
     }
 
     if(playersInitialized){
+        UpdatePlayerTowers(&player1,GetFrameTime());
+        UpdatePlayerTowers(&player2,GetFrameTime());
+        // Vérifie si des tours sont détruites
         CheckDestroyedTowers(&player1);
         CheckDestroyedTowers(&player2);
+        // Gère les inputs sur les decks
         UpdateCardDeck(&deckP1, &player1);
         UpdateCardDeck(&deckP2, &player2);
-        CheatCodes();  // Appel de la fonction cheatcode
+        //CheatCodes();  // Appel de la fonction cheatcode
 
         // Vérifier les conditions de victoire
         if (!player1.isAlive) {
             TraceLog(LOG_INFO, "JOUEUR 2 GAGNE !");
-            // TODO: Afficher écran de victoire
         }
         if (!player2.isAlive) {
             TraceLog(LOG_INFO, "JOUEUR 1 GAGNE !");
-            // TODO: Afficher écran de victoire
         }
     }
-    // On récupère les deux joueurs
+    
+    // --- Gestion des Saisons / Changement de Map ---
+    // Vague 5 : Mode Noël
     if (GetWaveIndex()==5 && maptype==1) {
         UnloadTexture(mapTexture);
         UnloadMusicStream(gameMusic);
+        // On change la musique
         gameMusic = LoadMusicStream("assets/sounds/noelmusic.mp3");
         PlayMusicStream(gameMusic);
-        SetMusicVolume(gameMusic, sliderMusicVol); // utiliser la variable du header menu.h
+        SetMusicVolume(gameMusic, sliderMusicVol); 
         musicLoaded = true;
+        // On change la map
         mapTexture = LoadTexture("assets/map/mapneige.png");
         maptype = 2;
     }
+    // Vague 10 : Mode Halloween
     if (GetWaveIndex()==10 && maptype==2) {
         UnloadMusicStream(gameMusic);
         UnloadTexture(mapTexture);
@@ -230,9 +242,10 @@ void UpdateGame(void) {
         mapTexture = LoadTexture("assets/map/maphalloween.png");
         maptype =3;
     }
+    
     Player* p1 = GetPlayer1();
     Player* p2 = GetPlayer2();
-    //si l'un perds la partie se términe
+    // Si l'un perd, on bascule l'état global du jeu vers GAME_OVER
     if (!p1->isAlive  || !p2->isAlive){
         InitGameOver();
         extern GameState gameState;
@@ -246,10 +259,10 @@ void DrawGame(void) {
     if (mapLoaded) {
         DrawTexture(mapTexture, 0, 0, WHITE);
         if(playersInitialized){
-            // Dessiner les tours des joueurs
+            // Dessiner les tours des joueurs (via player.c -> tower.c)
             DrawPlayerTowers(&player1);
             DrawPlayerTowers(&player2);
-            // Dessiner les HUD des joueurs
+            // Dessiner les HUD des joueurs (vie/or)
             DrawPlayerHUD(&player1, (Vector2){100, 30});
             DrawPlayerHUD(&player2, (Vector2){1050, 30});
             // Dessiner le deck
@@ -257,9 +270,11 @@ void DrawGame(void) {
             DrawCardDeck(&deckP2, &player2);
         }
     } else {
-        ClearBackground(RED); // fond rouge si map non chargée
+        ClearBackground(RED); // fond rouge si map non chargée (debug)
         DrawText("ERREUR: map non chargee !", 100, 100, 30, BLACK);
     }
+    
+    // Affichage des pièces et cœurs dans le HUD
     if (coinLoaded) {
         DrawTexturePro(
             coinTexture,
@@ -300,6 +315,7 @@ void DrawGame(void) {
         );
     }
 
+    // Affichage des icônes de profil
     if (iconLoaded) {
         DrawTexturePro(
             iconTexture,
@@ -360,6 +376,7 @@ void DrawGame(void) {
     }
 }
 
+// Nettoyage de la mémoire quand on quitte
 void CleanupGame(void) {
      if (mapLoaded) {
         UnloadTexture(mapTexture);
@@ -397,7 +414,7 @@ void CleanupGame(void) {
     UnloadCardTextures(&deckP2);
 
     if (towerArcherTexture.id >0) UnloadTexture(towerArcherTexture);
-    if (towerCannonTexture.id > 0) UnloadTexture(towerCannonTexture);
+    if (inibiteurTexture.id > 0) UnloadTexture(inibiteurTexture);
     if (WarriorTexture.id > 0) UnloadTexture(WarriorTexture) ;
     if (LancerTexture.id > 0) UnloadTexture(LancerTexture) ;
     if (ArcherTexture.id > 0) UnloadTexture (ArcherTexture);
@@ -413,7 +430,7 @@ Player* GetPlayer2(void){
     return &player2;
 }
 
-
+/*
 //Cheat Codes
 void CheatCodes(void){
     //Donne 500 gold au joeurs
@@ -430,4 +447,4 @@ void CheatCodes(void){
         player2.lives += 500;
     }
 
-}
+}*/
